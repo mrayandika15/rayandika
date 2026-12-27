@@ -1,6 +1,6 @@
 # Personal Portfolio — Design and Build Plan
 
-> Historical plan: the September 25 scrapbook redesign supersedes this visual direction. See [redesign.md](redesign.md) for the current references and implementation.
+> History: first replaced by the scrapbook design ([redesign.md](redesign.md)), then on December 25, 2026 by the 3D design in [DESIGN.md](../DESIGN.md).
 
 Status: implemented locally in Astro. Production build and responsive browser validation passed; public deployment has not been performed. See [validation.md](validation.md) for results and the repository README for editing and deployment instructions.
 

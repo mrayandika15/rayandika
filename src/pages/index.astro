@@ -1,20 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AboutScrapbook from '../components/AboutScrapbook.astro';
-import ProjectVisual from '../components/ProjectVisual.astro';
-import ContactCta from '../components/ContactCta.astro';
-import { profile, recentWork } from '../content/profile';
-import { services } from '../content/experience';
-import { projects } from '../content/projects';
-const featured = projects.slice(0, 4);
+import Face from '../components/Face.astro';
+import Scene from '../components/Scene.astro';
+import Closing from '../components/Closing.astro';
+import Footer from '../components/Footer.astro';
+import Rail from '../components/Rail.astro';
+import { profile } from '../content/profile';
+import { study, studies } from '../content/projects';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const siteUrl = new URL(`${base}/`, Astro.site).href;
+const [kiyoo, docs, trina] = ['kiyoo', 'opencraft-docs', 'trina-ax'].map(study);
+const screens = [{ id: 'intro', name: 'Intro', tile: 'face' }, ...studies.map(item => ({ id: item.slug, name: item.name, tile: item.study.scene })), { id: 'experience', name: 'Experience', tile: 'badges' }, { id: 'hire', name: 'Hire me', tile: 'hello' }]; // the lines on the right, one per section below
 const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
   alternateName: profile.shortName,
-  jobTitle: 'AI Agent Engineer',
+  jobTitle: profile.role,
   url: siteUrl,
   image: new URL(profile.portrait, siteUrl).href,
   address: { '@type': 'PostalAddress', addressLocality: 'Bandung', addressCountry: 'Indonesia' },
@@ -22,27 +24,75 @@ const personLd = {
   sameAs: [profile.github, profile.upwork, profile.linkedin],
 };
 ---
-<BaseLayout title="AI Agent Engineer · Multi-Agent Systems, RAG & Workflow Automation">
+<BaseLayout title={`${profile.role}: agents, RAG and workflow automation`} active="home" ground="dark" call={false} snap>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(personLd)} />
-  <section class="scrapbook-hero" aria-labelledby="hero-title">
-    <div class="hero-name-block enter"><span class="hand name-note">my name is <span class="name-full">Muhammad Rayandika</span><span class="name-squiggle" aria-hidden="true">⌁</span></span><span class="pill-sticker mint">Make things</span><span class="pill-sticker butter">Sweat the details</span><h1 id="hero-title" class="display"><span class="sr-only">Muhammad Rayandika, </span>mrayandika<span class="name-outline" aria-hidden="true"></span></h1><span class="role-sticker hand yellow">AI Agent Engineer <span aria-hidden="true">↗</span></span><span class="location-sticker hand mint">Bandung, ID <span aria-hidden="true">↖</span></span></div>
-    <p class="hero-status mono enter"><span></span> Multi-Agent Systems, RAG & Workflow Automation</p>
-    <div class="hero-statement enter"><span class="avatar-stamp" aria-hidden="true"><img src={`${base}/${profile.portrait}`} alt="" width="58" height="58" /></span><h2>I build AI teams that <span class="target-doodle" aria-hidden="true">◎</span><br />make work flow. <span class="flower-doodle" aria-hidden="true">✿</span></h2><span class="code-stamp" aria-hidden="true">&lt;/&gt;</span></div>
-    <p class="hero-summary enter">5 years in software engineering. Now building intelligent agents,<br class="desktop-break" /> connected tools, and workflows that lighten your workload.</p>
-    <p class="hero-proof enter"><span class="hand hero-proof-label">recent:</span>{recentWork.filter(item => item.hero !== false).map((item, i) => <a class:list={['torn mono', ['butter','mint','lavender'][i]]} href={`${base}/work/${item.slug}/`}>{item.label}</a>)}</p>
-    <a class="button button-ink enter" href={profile.upwork} target="_blank" rel="noopener noreferrer"><span class="button-icon blue" aria-hidden="true">↗</span> Let’s build your workflow · on Upwork<span class="sr-only"> (opens in a new tab)</span></a>
-    <figure class="hero-video enter"><span class="hero-video-tape" aria-hidden="true"></span><video controls playsinline preload="none" poster={`${base}/video/intro-poster.jpg`} width="1280" height="720"><source src={`${base}/video/intro.mp4`} type="video/mp4" />Your browser can't play this video.</video><figcaption class="hand">hi, it's me &middot; a 90-second intro <span aria-hidden="true">&#9654;</span></figcaption></figure>
-    <a class="hero-scroll hand" href="#about-home">there's more down here <span aria-hidden="true">↓</span></a>
-    <div class="pencil-curve" aria-hidden="true"></div>
+  <script slot="head" is:inline>
+    // The opening is also the loading screen: the studio lights come up while the 3D gets ready (src/3d/show.js tells how far it is).
+    // Only for visitors with a mouse who arrive from outside. It ends when all 3D is ready, at once with a scroll, a click or a key, after 5 seconds without progress and after 10 seconds in any case.
+    (root => {
+      const from = performance.getEntriesByType('navigation')[0]?.type, signs = ['wheel', 'scroll', 'pointerdown', 'keydown']; let last = 0, stuck;
+      if (!root.classList.contains('live') || !matchMedia('(pointer: fine)').matches || location.hash || from === 'back_forward' || (from === 'navigate' && document.referrer.startsWith(location.origin + '/'))) return;
+      const open = () => { root.classList.remove('wait'); signs.forEach(name => removeEventListener(name, open)); };
+      const show = n => { if (n <= last) return; last = n; const load = document.querySelector('.load'); load?.parentElement.style.setProperty('--n', n); load?.setAttribute('aria-valuenow', n); clearTimeout(stuck); stuck = setTimeout(show, 5000, 100); if (n === 100) setTimeout(open, 550); };
+      root.classList.add('wait'); signs.forEach(name => addEventListener(name, open, { passive: true }));
+      addEventListener('progress3d', event => show(Math.round(event.detail * 100))); stuck = setTimeout(show, 5000, 100); setTimeout(show, 10000, 100);
+    })(document.documentElement);
+  </script>
+
+  <section id="intro" class="lit dark" data-ground="dark">
+    <div class="stage">
+      <Face pose="home" eager />
+      <div class="load" role="progressbar" aria-label="Loading the 3D studio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><p>Turning the lights on</p><b></b><small>Scroll to skip</small><i></i></div>
+      <div class="head"><p class="label">{profile.role}</p><h1>I build AI teams that make work flow.</h1></div>
+      <div class="foot">
+        <div class="lead"><p>5 years in software engineering. Now building intelligent agents, connected tools, and workflows, from Bandung for teams anywhere.</p><a class="btn" href={`${base}/contact/`}>Let’s work together</a></div>
+        <nav class="glass dock" aria-label="Projects">{studies.map(item => <a href={`#${item.slug}`}><img src={`${base}/images/3d/tile-${item.study.scene}.webp`} width="336" height="336" alt="" decoding="async" />{item.name}</a>)}</nav>
+      </div>
+    </div>
   </section>
-  <div id="about-home"><AboutScrapbook /></div>
-  <section class="agent-services section-pad" aria-labelledby="services-title">
-    <div class="section-caption"><span class="hand">how I can help</span><a class="ink-link" href={`${base}/about/#experience`}>My experience ↗</a></div>
-    <h2 id="services-title">From a business process<br />to a working agent system.</h2>
-    <div class="service-notes">{services.map((service,i)=><article class="service-note reveal"><span class:list={['torn', ['butter','mint','lavender'][i]]}>0{i+1}</span><h3>{service.title}</h3><p>{service.description}</p><p class="mono service-deliverable">{service.deliverable}</p></article>)}</div>
-    <p class="fixed-offers reveal"><span class="hand">start small, at a fixed price:</span>{profile.offers.map((offer)=><a class="ink-link" href={offer.url} target="_blank" rel="noopener noreferrer">{offer.label} ↗<span class="sr-only"> (opens Upwork in a new tab)</span></a>)}</p>
-  </section>
-  <section class="featured-work section-pad" aria-labelledby="featured-title"><div class="section-caption"><span class="hand">some things I've made</span><h2 id="featured-title" class="sr-only">Selected projects</h2><a class="ink-link" href={`${base}/work/`}>All selected work ↗</a></div><nav class="folder-navigation" aria-label="Jump to a project">{featured.map((project,i)=><a href={`#project-${project.number}`} class:list={['folder-tab',i===0?'blue':i===1?'ink':i===2?'yellow':'tab-pink']}><span aria-hidden="true">✦</span> Project {project.number}</a>)}</nav><div class="folder-stack">{featured.map((project,i)=><article id={`project-${project.number}`} class:list={['project-folder',`folder-${i}`, 'reveal']}><div class="folder-body"><div class="folder-copy"><span class="mono project-category"><span aria-hidden="true">●</span> {project.category}</span>{project.short ? <><span class="short-label mono">Problem</span><p class="short-problem">{project.short.problem}</p><span class="short-label mono">Solution</span><h3 class="short-hook">{project.short.line}</h3><p class="proof-chip"><span class="proof-value display">{project.short.value}</span><span class="proof-label hand">{project.short.label}</span></p></> : project.hook ? <h3 class="hook-title"><span class="hook-line hook-problem"><span class="hook-label hand">the problem</span>{project.hook.problem}</span><span class="hook-line hook-solution"><span class="hook-label hand">the fix <span aria-hidden="true">→</span></span>{project.hook.solution}</span></h3> : <h3>{project.name}</h3>}{!project.short && <p>{project.description}</p>}<a class="ink-link" href={`${base}/work/${project.slug}/`}>Explore project <span aria-hidden="true">↗</span></a><span class="folder-number mono">FILE NO. {project.number} / {project.fileLabel ?? (project.internal ? 'INTERNAL TOOL' : project.company ? 'COMPANY PRODUCT' : project.client ? 'CLIENT PROJECT' : 'PERSONAL PROJECT')}</span></div><a class="project-picture" href={`${base}/work/${project.slug}/`} aria-label={`Explore ${project.name}`}><span class="tape tape-left" aria-hidden="true"></span><span class="tape tape-right" aria-hidden="true"></span><ProjectVisual kind={project.visual} shot={project.shot} shot2={project.shot2} eager={i === 0} />{project.logo && <img class="client-sticker" src={`${base}/${project.logo.src}`} alt={project.logo.alt} width={project.logo.width} height={project.logo.height} loading="lazy" />}{project.logo2 && <img class="client-sticker client-sticker-2" src={`${base}/${project.logo2.src}`} alt={project.logo2.alt} width={project.logo2.width} height={project.logo2.height} loading="lazy" />}<span class="picture-caption mono">{project.shot2 ? 'Real screenshots' : project.shot ? 'Real screenshot' : 'Concept illustration'} · {project.tags[0]}</span></a></div></article>)}</div></section>
-  <section class="toolbox section-pad reveal" aria-label="Tools I work with"><p class="hand">a few things in my toolbox</p><div>{profile.tools.map((tool,i)=><span class:list={['torn', ['butter','mint','lavender','blush'][i%4]]}>{tool}</span>)}</div></section>
-  <ContactCta />
+
+  <Scene scene="kiyoo" id="kiyoo" ground="dark">
+    <div slot="top"><p class="label"><b>{kiyoo.name}</b> {kiyoo.label}</p><h2 tabindex="-1"><span>{kiyoo.study.problem}</span> {kiyoo.study.solution}</h2></div>
+    <div class="foot">
+      <div class="glass card"><p>I designed and built the whole back office: payments logged from email, orders synced from the shop, profit worked out after fees, ads and product cost.</p><a class="go" href={`${base}/work/kiyoo/`}>Read the Kiyoo case</a></div>
+      <div class="glass num"><strong>1,083</strong><p>orders averaged here, without unpaid, cancelled or returned ones</p></div>
+    </div>
+    <a class="glass tap" href={`${base}/work/kiyoo/`}><strong>1,083</strong><p>orders behind this average. <b>Read the case</b></p></a>
+  </Scene>
+
+  <Scene scene="docs" id="opencraft-docs" ground="light">
+    <div slot="top"><p class="label"><b>{docs.name}</b> {docs.label}</p><h2 tabindex="-1" style="max-width:8.8em"><span>{docs.study.problem}</span> {docs.study.solution}</h2></div>
+    <div class="foot"><div class="glass card"><p>I built the agent and the chat it lives in. It reads our own files first, then writes a numbered, branded PDF.</p><a class="go" href={`${base}/work/opencraft-docs/`}>Read the document agent case</a></div></div>
+    <a class="glass tap" href={`${base}/work/opencraft-docs/`}><p>It reads our own files first, then writes a numbered, branded PDF. <b>Read the case</b></p></a>
+  </Scene>
+
+  <Scene scene="trina" id="trina-ax" ground="dark">
+    <div slot="top"><p class="label"><b>{trina.name}</b> {trina.label}</p><h2 tabindex="-1" style="max-width:9em"><span>{trina.study.problem}</span> {trina.study.solution}</h2>
+      <div class="glass who" role="group" aria-label="See the files as" hidden><button aria-pressed="true">Mina</button><button aria-pressed="false">Alex</button><button aria-pressed="false">Sam</button></div><p class="sr" aria-live="polite"></p></div>
+    <div class="foot">
+      <div class="glass card"><p>I built the connectors and the permissions: every file request, from a person or their AI, passes one access check.</p><a class="go" href={`${base}/work/trina-ax/`}>Read the Trina AX case</a></div>
+      <div class="glass num"><strong>500+</strong><p>stars on GitHub</p></div>
+    </div>
+    <a class="glass tap" href={`${base}/work/trina-ax/`}><strong>500+</strong><p>stars on GitHub. <b>Read the case</b></p></a>
+  </Scene>
+
+  <Scene scene="pages" id="landing-pages" ground="split">
+    <div class="two" slot="top">
+      <div><div><p class="label"><b>ZELKA Labs</b> Client, game studio</p><h2 tabindex="-1">Built to be found.</h2></div><div class="glass l num"><strong>7.3</strong><p>average position on Google, over three months</p></div></div>
+      <div><div><p class="label"><b>YVYLORA</b> Client, hair care</p><h2>Built to sell.</h2></div><div class="glass k card"><p>A brand page that explains, proves, then sends buyers to the official stores.</p><a class="go" href={`${base}/work/landing-pages/`}>Read both cases</a></div></div>
+    </div>
+    <a class="glass k tap" href={`${base}/work/landing-pages/`}><strong>7.3</strong><p>average position on Google for ZELKA Labs. <b>Read both cases</b></p></a>
+  </Scene>
+
+  <Scene scene="badges" id="experience" ground="light">
+    <div slot="top"><p class="label"><b>Experience</b> From maps to AI agents</p><h2 tabindex="-1" style="max-width:7.6em"><span>Five work badges so far.</span> Two of them say Lead.</h2></div>
+    <div class="foot">
+      <div class="glass card"><p>First maps, HR tools and payroll apps, then services in Python and Java. That foundation is now under every agent I build.</p><a class="go" href={`${base}/about/#experience`}>See all five jobs</a></div>
+      <div class="glass num"><strong>5</strong><p>years in software engineering</p></div>
+    </div>
+    <a class="glass tap" href={`${base}/about/#experience`}><strong>5</strong><p>years in software engineering. <b>See all five jobs</b></p></a>
+  </Scene>
+
+  <Closing film><Footer /></Closing>
+  <Rail screens={screens} />
 </BaseLayout>

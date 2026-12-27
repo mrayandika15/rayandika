@@ -8,5 +8,6 @@ export default defineConfig({
   base: '/rayandika',
   output: 'static',
   trailingSlash: 'always',
+  devToolbar: { enabled: false }, // it would cover the bottom of the design
   integrations: [sitemap({ filter: page => !/\/404\/?$/.test(page) })],
 });

@@ -1,5 +1,7 @@
 # Scrapbook portfolio redesign
 
+> History: replaced on December 25, 2026 by the 3D design in [DESIGN.md](../DESIGN.md).
+
 September 25, 2026. This supersedes the visual direction in the original portfolio plan.
 
 ## References supplied by the user

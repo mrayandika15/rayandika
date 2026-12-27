@@ -1,163 +1,151 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import {projects, nextProject} from '../../content/projects';
-const project = projects.find(item => item.slug === 'trina-ax')!;
-const next = nextProject(project.slug);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const img = (name: string) => `${base}/images/trina-ax/${name}`;
-const logo = project.logo!;
-
-interface Shot { file: string; full?: string; width: number; height: number; alt: string; caption: string; narrow?: boolean; }
-const parts: {title: string; note: string; paragraphs: string[]; shots: Shot[]}[] = [
-  {
-    note: 'part one: one server · my part: the connectors',
-    title: 'One server, the whole team’s AI.',
-    paragraphs: [
-      'Connect one Claude or OpenAI account, Google Drive, Slack, any MCP server and the company API once. Everyone gets it in the browser, desktop apps (Mac, Windows, Linux) and phones (iPhone, Android), in six languages.',
-      'Each person gets a real agent: up to 150 tool rounds per answer and 4 sub-agents at a time.',
-    ],
-    shots: [
-      { file: '02-site-one-server.webp', full: '02-site-one-server-full.webp', width: 1600, height: 1000,
-        alt: 'Trina AX product site, How it works, step three “Invite your team”: Mina, Alex and Sam each ask their own AI in separate windows, all connected by dotted lines to one “Your Trina server”, labelled “One server · each person’s own access”.',
-        caption: 'Product site (fictional demo company): Mina, Alex and Sam on one Trina server, each with their own access.' },
-      { file: '03-app-onboarding.webp', full: '03-app-onboarding-full.webp', width: 1600, height: 1000,
-        alt: 'The Trina AX app in dark mode: a welcome checklist with “Connect your tools” (Google Drive connected; Gmail, Google Calendar and Notion with Connect buttons), say hi to the team, ask Trina what you can do here, add your photo and open the desktop app.',
-        caption: 'Real app (QA team, names masked): the welcome checklist. Each person connects Google Drive, Gmail, Calendar or Notion with their own account.' },
-    ],
-  },
-  {
-    note: 'part two: skills and files',
-    title: 'Team skills and shared files.',
-    paragraphs: [
-      'The team lead writes how work is done once, as a SKILL.md (e.g. “Customer quote: PDF from the price sheet”); everyone’s AI follows it with /quote.',
-      'One shared drive: company-wide, groups, projects, personal. Every change is versioned; a nightly job summarises every file so it’s found by content.',
-    ],
-    shots: [
-      { file: '04-app-team-skills.webp', full: '04-app-team-skills-full.webp', width: 1600, height: 1000,
-        alt: 'The Trina AX app’s Team skills page: two skills from the team, /quote (makes a customer quote as a PDF, 24 uses) and /leave-request (fills in the leave request form, 6 uses), plus skills prepared by Trina.',
-        caption: 'Real app (QA team): team skills. /quote has been used 24 times, /leave-request 6 times.' },
-      { file: '05-app-team-files.webp', full: '05-app-team-files-full.webp', width: 1600, height: 1000,
-        alt: 'The Trina AX app’s Files page: team folders Company-wide, Groups, Projects, Team skills and Personal, each with its last-modified date.',
-        caption: 'Real app (QA team): one shared drive with Company-wide, Groups, Projects, Team skills and Personal folders.' },
-    ],
-  },
-  {
-    note: 'part three: access · my part: permissions',
-    title: 'Per-person access, checked on every file.',
-    paragraphs: [
-      'Every file request, from a person or their AI, goes through one permission check on the server. If Mina can’t open Finance, neither can her AI.',
-      'The engine runs in a sandbox (bubblewrap, Landlock, seccomp) on Linux.',
-    ],
-    shots: [],
-  },
-  {
-    note: 'part four: together',
-    title: 'Work together with AI.',
-    paragraphs: [
-      'Pick up a teammate’s AI session where they left off (each turn runs with your own access). Ask Trina privately beside any chat, then send the answer to the room in one click.',
-    ],
-    shots: [
-      { file: '06-site-features.webp', full: '06-site-features-full.webp', width: 1600, height: 1000,
-        alt: 'Trina AX product site features: asking Trina privately beside a team room with a “Send to conversation” button; folders shared/Sales, shared/Finance, projects/Food expo and skills, with a “Mina can’t open it” badge on Finance; and Sam picking up Mina’s AI chat.',
-        caption: 'Product site (fictional demo company): ask beside a room and send in one click, per-person folders (“Mina can’t open it”), and picking up a teammate’s AI chat. Covers parts three and four.' },
-    ],
-  },
+import CaseStudy from '../../components/CaseStudy.astro';
+import Shot from '../../components/Shot.astro';
+import Icon from '../../components/Icon.astro';
+import { study } from '../../content/projects';
+const project = study('trina-ax'), dir = 'trina-ax';
+const facts = [
+  { term: 'Type', text: 'Company product, Potenlab' },
+  { term: 'Product', text: '', links: [{ label: 'ax.trina.app', href: project.url }] },
+  { term: 'Source', text: '', links: [{ label: 'GitHub', href: 'https://github.com/trina-app/trina-ax' }] },
+  { term: 'My role', text: 'Software Engineer Lead: connectors and permissions' },
 ];
-
-const problems = [
-  { title: 'No shared context.', text: 'The one person who set things up has the price sheet, the past quotes and the “how we do things here”. A new hire’s AI has none of it, so answers vary wildly from person to person.', color: 'butter' },
-  { title: 'Everyone re-invents the workflow.', text: 'Skills, prompts and tool connections live on individual laptops. Nobody else gets them.', color: 'mint' },
-  { title: 'Sharing is risky.', text: 'Put company files in one place and everyone’s AI can read everything, including Finance and HR.', color: 'blush' },
-  { title: 'Feedback is slow.', text: 'A manager who wants to fix an employee’s AI output has to write feedback and wait.', color: 'lavender' },
-];
-
-const stats = [
-  { value: '445', label: 'GitHub stars', detail: '34 forks since the repo opened in April 2026 · AGPL-3.0, free to self-host', color: 'butter' },
-  { value: '6 + 6', label: 'platforms and languages', detail: 'browser, Mac, Windows, Linux, iPhone, Android · EN, KO, ID, JA, ES, ZH', color: 'mint' },
-  { value: '₩150M', label: 'raised from Partners Lounge', detail: 'per the news banner on ax.trina.app', color: 'lavender' },
+const tools = [['agent', 'Claude or OpenAI account'], ['folder', 'Google Drive'], ['mail', 'Gmail'], ['calendar', 'Google Calendar'], ['note', 'Notion'], ['chat', 'Slack'], ['plug', 'Any MCP server'], ['code', 'The company API']] as const;
+const places = [['globe', 'Browser'], ['laptop', 'Mac'], ['laptop', 'Windows'], ['laptop', 'Linux'], ['mobile', 'iPhone'], ['mobile', 'Android']] as const;
+// The fictional demo company of ax.trina.app, the same three people as the 3D cabinet.
+const people = ['Mina', 'Alex', 'Sam'], folders: [string, boolean[]][] = [['Finance', [false, true, false]], ['Sales', [true, true, true]], ['Food expo', [true, false, true]], ['Skills', [true, true, true]]];
+const steps = [
+  { title: 'Someone asks for a file', text: 'A person, or the AI that works for them. Both go the same way.' },
+  { title: 'One check on the server', text: 'Every file request goes through the same permission check.' },
+  { title: 'The same answer', text: 'An AI never opens more than the person it works for.' },
 ];
 const quotes = [
-  { text: 'Rolled out to ~300 tour guides. Guide complaints down more than 80%, and quote automation finally at the quality they needed.', who: 'travel agency', color: 'blush' },
-  { text: 'A $20,000 AI budget covered by Trina AX. Insurance forms, charts and consultation notes now written with AI.', who: 'medical clinic', color: 'mint' },
-  { text: 'Every consultant performs close to the most experienced one, because everyone’s AI works from the same background.', who: 'consumer retail', color: 'butter' },
-  { text: 'Fixes employees’ AI work by continuing their session instead of writing feedback and waiting.', who: 'Potenlab CEO', color: 'lavender' },
+  { text: 'Rolled out to ~300 tour guides. Guide complaints down more than 80%, and quote automation finally at the quality they needed.', who: 'Travel agency' },
+  { text: 'A $20,000 AI budget covered by Trina AX. Insurance forms, charts and consultation notes now written with AI.', who: 'Medical clinic' },
+  { text: 'Every consultant performs close to the most experienced one, because everyone’s AI works from the same background.', who: 'Consumer retail' },
+  { text: 'Fixes employees’ AI work by continuing their session instead of writing feedback and waiting.', who: 'Potenlab CEO' },
 ];
-const stack = ['TypeScript', 'Bun', 'Go', 'Claude Code + Codex engines', 'MCP', 'Linux sandbox (bubblewrap, Landlock, seccomp)', 'Docker', 'Native desktop and mobile apps (Swift, Kotlin)'];
+const wires = (n: number, out: boolean) => Array.from({ length: n }, (_, i) => { const y = (i + .5) * 100 / n; return out ? `M0 50C50 50 50 ${y} 100 ${y}` : `M0 ${y}C50 ${y} 50 50 100 50`; });
 ---
-<BaseLayout title={project.name} description={project.description} active="work" ogImage={{ src: 'images/og/trina-ax.jpg', width: 1200, height: 630, alt: 'The Trina AX product site: “The AI your whole team shares.”, Claude Code and Codex for your whole team.' }}>
-  <article class="case-study trina-case section-pad">
-    <a class="ink-link back-link" href={`${base}/work/`}>← Back to selected work</a>
-    <header class="case-header enter">
-      <div>
-        <span class="mono case-client"><img class="client-mark" src={`${base}/${logo.src}`} alt="" width={logo.width} height={logo.height} />✦ File {project.number} / {project.category}</span>
-        <h1 class="hook-title case-hook"><span class="hook-line hook-problem"><span class="hook-label mono">Problem</span>{project.short!.problem}</span><span class="hook-line hook-solution"><span class="hook-label mono">Solution</span>{project.short!.line}</span></h1>
-        <p>{project.description}</p>
-        <div class="case-tags">{project.tags.map(tag => <span class="torn butter mono">{tag}</span>)}</div>
-      </div>
-      <dl class="case-facts">
-        <div class="torn lavender"><dt>Type</dt><dd>Company product</dd></div>
-        <div class="torn butter"><dt>Product</dt><dd><a class="case-fact-link" href={project.url} target="_blank" rel="noopener noreferrer">ax.trina.app ↗<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
-        <div class="torn mint"><dt>Source</dt><dd><a class="case-fact-link" href="https://github.com/trina-app/trina-ax" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
-        <div class="torn blush"><dt>Role</dt><dd>Software Engineer Lead, Potenlab · connectors & permissions</dd></div>
-      </dl>
-    </header>
+<CaseStudy project={project} facts={facts}
+  state={['Companies adopt Claude Code or ChatGPT one person at a time.', 'Only the person who set it up has an AI that knows the company.']}
+  ogAlt="Trina AX: one AI for the whole team. An orange filing cabinet where every person opens only their own drawers."
+  stack={['TypeScript', 'Bun', 'Go', 'Claude Code and Codex engines', 'MCP', 'Linux sandbox (bubblewrap, Landlock, seccomp)', 'Docker', 'Swift', 'Kotlin']}
+  role="Company product at Potenlab, where I’m Software Engineer Lead. My part: integrating the connectors and the permissions behind everything, so every file request, from a person or their AI, goes through one access check.">
+  <Fragment slot="choice"><div class="glass who" role="group" aria-label="See the files as" hidden><button aria-pressed="true">Mina</button><button aria-pressed="false">Alex</button><button aria-pressed="false">Sam</button></div><p class="sr" aria-live="polite"></p></Fragment>
 
-    <figure class="case-hero case-shot-hero reveal">
-      <a href={img('01-site-hero-full.webp')} target="_blank" rel="noopener"><img src={img('01-site-hero.webp')} width="1600" height="1000" alt="The Trina AX product site at ax.trina.app: “Claude Code and Codex for your whole team”, the headline “The AI your whole team shares.”, buttons to create a team or self-host from GitHub, apps for Mac, Windows, iPhone and Android, and a simplified product window below." /><span class="sr-only"> (open full-size image)</span></a>
-      <figcaption>The product site at ax.trina.app. Below, “real app” screens come from the QA team with names masked; “product site” screens use the site’s fictional demo company.</figcaption>
-    </figure>
+  <section class="wrap ch"><div class="panel" style="margin-top:0"><Shot dir={dir} tilt eager shot={{ file: '01-site-hero.webp', full: '01-site-hero-full.webp', width: 1600, height: 1000,
+    alt: 'The Trina AX product site at ax.trina.app: “Claude Code and Codex for your whole team”, the headline “The AI your whole team shares.”, buttons to create a team or self-host from GitHub, apps for Mac, Windows, iPhone and Android, and a simplified product window below.',
+    caption: 'The product site at ax.trina.app. Below, “real app” screens come from the QA team with names masked; “product site” screens use the site’s fictional demo company.' }} /></div></section>
 
-    <div class="case-story trina-story">
-      <section class="story-text reveal">
-        <span class="hand">the problem</span>
-        <h2>Everyone’s AI started<br />from an empty folder.</h2>
-        <p>Companies adopt Claude Code or ChatGPT one person at a time. Each person’s AI starts from an empty folder:</p>
-        <ul class="problem-list">
-          {problems.map((item, i) => <li><span class:list={['torn', item.color]}>0{i + 1}</span><p><strong>{item.title}</strong> {item.text}</p></li>)}
-        </ul>
-      </section>
+  <section class="wrap ch">
+    <h2>Everyone’s AI started from an empty folder.</h2>
+    <ul class="quad">
+      <li class="cell"><div class="split">
+        <div class="draw ctx" aria-hidden="true"><div class="bit"><b>Who set it up</b>{['Price sheet', 'Past quotes', 'How we do things'].map(item => <p><Icon name="check" />{item}</p>)}</div><div class="bit"><b>A new hire</b><p>Empty folder</p></div></div>
+        <div class="words"><h3>No shared context.</h3><p>One person has the price sheet, the past quotes and the “how we do things here”. A new hire’s AI has none of it, so answers vary wildly from person to person.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw laps" aria-hidden="true">{[0, 1, 2].map(() => <div><p>Own skills</p><p>Own prompts</p><p>Own tools</p></div>)}</div>
+        <div class="words"><h3>Everyone re-invents the workflow.</h3><p>Skills, prompts and tool connections live on individual laptops. Nobody else gets them.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw risk" aria-hidden="true"><p class="bit"><Icon name="agent" /><b>Everyone’s AI</b></p>{['Finance', 'HR'].map(item => <p class="bit"><Icon name="folder" /><b>{item}</b><Icon name="open" /></p>)}</div>
+        <div class="words"><h3>Sharing is risky.</h3><p>Put company files in one place and everyone’s AI can read everything, including Finance and HR.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw wait" aria-hidden="true"><p class="bit">AI draft</p><p class="bit">Written feedback</p><p class="bit">Waiting</p></div>
+        <div class="words"><h3>Feedback is slow.</h3><p>A manager who wants to fix an employee’s AI output has to write feedback and wait.</p></div>
+      </div></li>
+    </ul>
+  </section>
 
-      <span class="hand story-divider reveal">what we built ↓</span>
-
-      {parts.map((part, i) => (
-        <section class="story-part">
-          <div class="story-text reveal">
-            <span class="hand">{part.note}</span>
-            <h2><span class="part-number display">0{i + 1}</span> {part.title}</h2>
-            {part.paragraphs.map(text => <p>{text}</p>)}
-          </div>
-          {part.shots.length > 0 && <div class="shot-row">
-            {part.shots.map(shot => (
-              <figure class:list={['case-shot', 'reveal', { 'case-shot-narrow': shot.narrow }]}>
-                <a href={img(shot.full ?? shot.file)} target="_blank" rel="noopener"><img src={img(shot.file)} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" /><span class="sr-only"> (open full-size image)</span></a>
-                <figcaption>{shot.caption}</figcaption>
-              </figure>
-            ))}
-          </div>}
-        </section>
-      ))}
-
-      <section class="story-results reveal" aria-labelledby="results-title">
-        <span class="hand">the result</span>
-        <h2 id="results-title">Open source, on every platform.</h2>
-        <ul class="stat-grid">
-          {stats.map(stat => <li class:list={['stat-note', stat.color]}><span class="stat-value display">{stat.value}</span><span class="stat-label">{stat.label}</span><span class="stat-detail mono">{stat.detail}</span></li>)}
-        </ul>
-        <span class="hand results-subhead">what customers say</span>
-        <h2>From customer quotes on ax.trina.app.</h2>
-        <ul class="stat-grid quote-grid">
-          {quotes.map(quote => <li class:list={['stat-note', 'quote-note', quote.color]}><span class="stat-label">{quote.text}</span><span class="stat-detail mono">— {quote.who}</span></li>)}
-        </ul>
-      </section>
-
-      <section class="story-text reveal">
-        <span class="hand">built with</span>
-        <div class="case-tags stack-tags">{stack.map((tool, i) => <span class:list={['torn', ['butter', 'mint', 'lavender', 'blush'][i % 4]]}>{tool}</span>)}</div>
-        <span class="hand role-note">my role</span>
-        <p>Company product at Potenlab, where I’m Software Engineer Lead. My part: integrating the connectors (the AI accounts, Google Drive, Gmail, Calendar, Notion, Slack, MCP servers and the company API) and the permissions behind everything, so every file request, from a person or their AI, goes through one access check.</p>
-      </section>
+  <section class="wrap ch">
+    <p class="label"><b>My part: the connectors</b></p>
+    <div class="row2"><h2>One server, the whole team’s AI</h2><p class="text soft">Connect everything once. Everyone gets it in the browser, on the desktop and on the phone, in six languages.</p></div>
+    <div class="hub">
+      <ul>{tools.map(([icon, name]) => <li><Icon name={icon} />{name}</li>)}</ul>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{wires(8, false).map(d => <path d={d} pathLength="1" />)}</svg>
+      <div class="core"><Icon name="star" /><p><b>One Trina server</b>each person’s own access</p></div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{wires(6, true).map(d => <path d={d} pathLength="1" />)}</svg>
+      <ul>{places.map(([icon, name]) => <li><Icon name={icon} />{name}</li>)}</ul>
     </div>
+    <div class="stagger">
+      <Shot dir={dir} tilt shot={{ file: '03-connect.webp', full: '03-app-onboarding-full.webp', width: 1300, height: 1203,
+        alt: 'The Trina AX app in dark mode: a welcome checklist with “Connect your tools” (Google Drive connected; Gmail, Google Calendar and Notion with Connect buttons), say hi to the team, ask Trina what you can do here, add your photo and open the desktop app.',
+        caption: 'Real app (QA team, names masked): each person connects Google Drive, Gmail, Calendar or Notion with their own account.' }} />
+      <Shot dir={dir} tilt shot={{ file: '02-site-one-server.webp', full: '02-site-one-server-full.webp', width: 1600, height: 1000,
+        alt: 'Trina AX product site, How it works, step three “Invite your team”: Mina, Alex and Sam each ask their own AI in separate windows, all connected by dotted lines to one “Your Trina server”, labelled “One server · each person’s own access”.',
+        caption: 'Product site (fictional demo company): Mina, Alex and Sam on one Trina server, each with their own access.' }} />
+    </div>
+  </section>
 
-    <a class="next-project" href={`${base}/work/${next.slug}/`}><span class="hand">next file →</span><span class="display">{next.name}</span><span aria-hidden="true">↗</span></a>
-  </article>
-</BaseLayout>
+  <section class="wrap ch">
+    <p class="label"><b>My part: the permissions</b></p>
+    <h2><span>If Mina can’t open it,</span> neither can her AI.</h2>
+    <ol class="line">{steps.map(step => <li><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+    <div class="cell doors"><table>
+      <caption class="sr">Who opens which folder in the demo company</caption>
+      <thead><tr><td></td>{people.map(name => <th scope="col">{name}<span> and {name}’s AI</span></th>)}</tr></thead>
+      <tbody>{folders.map(([folder, open]) => <tr><th scope="row"><Icon name="folder" />{folder}</th>{open.map(yes => <td><span class:list={['door', { yes }]}><Icon name={yes ? 'open' : 'lock'} /><b>{yes ? 'Opens' : 'Locked'}</b></span></td>)}</tr>)}</tbody>
+    </table></div>
+    <p class="soft" style="max-width:46em">The people and folders are the product site’s fictional demo company. On Linux the engine itself runs in a sandbox too: bubblewrap, Landlock and seccomp.</p>
+  </section>
+
+  <section class="wrap ch">
+    <div class="row2"><h2>Team skills and shared files</h2><p class="text soft">The team lead writes how work is done once, as a SKILL.md, for example “Customer quote: PDF from the price sheet”. Everyone’s AI follows it with /quote.</p></div>
+    <Shot dir={dir} tilt shot={{ file: '04-skills-list.webp', full: '04-app-team-skills-full.webp', width: 1600, height: 593,
+      alt: 'The Trina AX app’s Team skills page: two skills from the team, /quote (makes a customer quote as a PDF, 24 uses) and /leave-request (fills in the leave request form, 6 uses), plus skills prepared by Trina.',
+      caption: 'Real app (QA team): team skills. /quote has been used 24 times, /leave-request 6 times.' }} />
+    <div class="made" style="align-items:center">
+      <div><h3>One drive, found by content</h3><p class="soft" style="margin-top:.6em;max-width:28em">Company-wide, groups, projects, personal. Every change is versioned, and a nightly job summarises every file so it’s found by what is in it.</p></div>
+      <Shot dir={dir} tilt shot={{ file: '05-files-list.webp', full: '05-app-team-files-full.webp', width: 1600, height: 606,
+        alt: 'The Trina AX app’s Files page: team folders Company-wide, Groups, Projects, Team skills and Personal, each with its last-modified date.',
+        caption: 'Real app (QA team): one shared drive for the whole team.' }} />
+    </div>
+  </section>
+
+  <section class="wrap ch">
+    <h2>Work together with AI</h2>
+    <div class="duo together">
+      <div class="panel"><h3>Ask beside the room</h3><p>Ask Trina privately beside any chat, then send the answer to the room in one click.</p><Shot dir={dir} shot={{ file: '06-room.webp', full: '06-site-features-full.webp', width: 1500, height: 640,
+        alt: 'Trina AX product site: asking Trina privately beside the team room “Expo booth crew”, with a “Send to conversation” button.', caption: 'Product site, fictional demo company.' }} /></div>
+      <div class="panel"><h3>Pick up where they left off</h3><p>Continue a teammate’s AI session. Each turn runs with your own access.</p><Shot dir={dir} shot={{ file: '06-pick-up.webp', full: '06-site-features-full.webp', width: 1100, height: 595,
+        alt: 'Trina AX product site: Sam picks up Mina’s AI chat and adds “Add the 2 PM cold demo to the last card.”', caption: 'Product site, fictional demo company.' }} /></div>
+    </div>
+  </section>
+
+  <section class="wrap ch">
+    <h2>Open source, on every platform</h2>
+    <ul class="bento">
+      <li class="w7 hot"><strong class="fig">500+</strong><p><b>stars on GitHub</b><span>since the repository opened in April 2026; AGPL-3.0, free to self-host</span></p></li>
+      <li class="w5"><strong class="fig">6 + 6</strong><p><b>platforms and languages</b><span>browser, Mac, Windows, Linux, iPhone, Android; English, Korean, Indonesian, Japanese, Spanish, Chinese</span></p></li>
+      <li><strong class="fig">150</strong><p><b>tool rounds per answer, at most</b><span>each person gets a real agent</span></p></li>
+      <li><strong class="fig">4</strong><p><b>sub-agents at a time</b><span>working as the same person</span></p></li>
+      <li><strong class="fig">₩150M</strong><p><b>raised from Partners Lounge</b><span>per the news banner on ax.trina.app</span></p></li>
+    </ul>
+  </section>
+
+  <section class="wrap ch"><h2>What customers say</h2><p class="text soft">From the customer quotes on ax.trina.app.</p><div class="quotes">{quotes.map(quote => <figure><blockquote><p>{quote.text}</p></blockquote><figcaption class="soft">{quote.who}</figcaption></figure>)}</div></section>
+</CaseStudy>
+
+<style>
+  .ctx .bit { left: 8%; top: 14%; width: 11.6em; rotate: -3deg; padding: 1.1em 1.2em; display: grid; gap: .4em; } .ctx b { font-size: 1.08em; } .ctx p { display: flex; gap: .4em; align-items: center; } .ctx :global(.icon) { color: #c93a10; } .ctx .bit:nth-child(2) { left: 54%; top: 57%; width: 8.4em; rotate: 4deg; background: #241a16; color: #fff; box-shadow: inset 0 0 0 .1em rgb(255 255 255 / .34); } .ctx .bit:nth-child(2) p { color: #d9cdc7; }
+  .laps > div { width: 9.2em; padding: .8em 1em 1.1em; left: 7%; top: 13%; border-radius: .7em .7em .2em .2em; background: #fff; color: #151214; box-shadow: 0 .8em 0 -.25em #b9afa9, 0 1.6em 2.2em rgb(0 0 0 / .4); } .laps > div:nth-child(2) { left: 52%; top: 26%; } .laps > div:nth-child(3) { left: 21%; top: 60%; } .laps p { font-weight: 600; }
+  .risk .bit { display: flex; gap: .6em; align-items: center; left: 10%; top: 14%; } .risk .bit:nth-child(1) { background: #ff5a2b; color: #1d0802; } .risk .bit:nth-child(n + 2) { left: 24%; top: 42%; width: 13em; } .risk .bit:nth-child(3) { top: 66%; } .risk .bit :global(.icon:last-child:not(:first-child)) { margin-left: auto; color: #c93a10; }
+  .wait .bit { left: 9%; top: 14%; border-radius: 1.2em 1.2em 1.2em .3em; } .wait .bit:nth-child(2) { left: auto; right: 9%; top: 39%; border-radius: 1.2em 1.2em .3em 1.2em; background: #ff5a2b; color: #1d0802; font-weight: 600; } .wait .bit:nth-child(3) { top: 65%; background: #241a16; color: #d9cdc7; box-shadow: inset 0 0 0 .1em rgb(255 255 255 / .34); padding-right: 5em; }
+  .hub { display: grid; grid-template-columns: auto 1fr auto 1fr auto; min-height: clamp(460px, 38vw, 700px); } .hub ul { display: grid; grid-auto-rows: 1fr; align-items: center; } .hub li { display: flex; align-items: center; gap: .75em; padding: .72em 1.2em .72em 1em; border-radius: 99px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); font-weight: 600; white-space: nowrap; } .hub li :global(.icon) { color: var(--tint); width: 1.4em; height: 1.4em; }
+  .hub > svg { width: 100%; height: 100%; min-width: 60px; } .hub path { fill: none; stroke: var(--tint); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: .75; }
+  .core { align-self: center; text-align: center; padding: clamp(24px, 2.6vw, 48px); border-radius: var(--r); background: var(--tint); color: var(--tint-ink); } .core b { display: block; font-size: clamp(20px, 1.7vw, 30px); letter-spacing: -.03em; } .core :global(.icon) { width: 3.4em; height: 3.4em; fill: currentColor; stroke: none; margin: 0 auto .7em; display: block; }
+  .doors { overflow: auto; } .doors table { width: 100%; border-collapse: collapse; } .doors :is(th, td) { text-align: left; padding: clamp(14px, 1.5vw, 26px) clamp(14px, 1.8vw, 34px); border-top: 1px solid var(--hair); } .doors thead :is(th, td) { border: 0; } .doors thead th { font-size: clamp(19px, 1.6vw, 28px); letter-spacing: -.02em; } .doors thead span { color: var(--soft); font-weight: 500; } .doors tbody th { font-size: clamp(19px, 1.6vw, 28px); letter-spacing: -.02em; white-space: nowrap; } .doors tbody th :global(.icon) { display: inline-block; vertical-align: -.2em; margin-right: .6em; color: var(--soft); }
+  .door { display: inline-flex; align-items: center; gap: .6em; padding: .6em 1.15em .6em .95em; border-radius: 99px; color: #c9c0bb; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); } .door.yes { background: var(--tint); color: var(--tint-ink); box-shadow: none; }
+  .together { grid-template-columns: 7fr 5fr; } .together > .panel { display: grid; grid-template-rows: auto auto 1fr; gap: .7em; } .together > .panel + .panel { background: #f6efe6; } .together :global(.shot) { align-self: end; margin-top: 1.4em; } .together > .panel > p { max-width: 28em; }
+  .quotes { margin-top: clamp(28px, 4vw, 72px); }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) {
+    .hub { grid-template-columns: 1fr; min-height: 0; } .hub ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .hub > svg { height: 64px; } .hub path { display: none; } .hub > svg { background: linear-gradient(var(--tint), var(--tint)) 50% / 2px 100% no-repeat; } .core { justify-self: center; }
+    .together { grid-template-columns: 1fr; } .doors thead span { display: none; } .doors tbody th :global(.icon) { display: none; }
+  }
+  @media (max-width: 640px) { .door { position: relative; padding: .7em; } .door b { position: absolute; inset: 0; overflow: hidden; clip-path: inset(50%); } }
+  @media (max-width: 400px) { .doors :is(th, td) { padding-inline: min(9px, 1.7vw); } .doors :is(th, td):first-child { padding-left: 16px; } .doors tbody th, .doors thead th { font-size: 17px; } }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .hub path { stroke-dasharray: 1; animation: wire both linear; animation-timeline: view(); animation-range: entry 40% cover 48%; } @keyframes wire { from { stroke-dashoffset: 1; } } } }
+</style>

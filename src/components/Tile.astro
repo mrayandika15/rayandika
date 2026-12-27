@@ -1,0 +1,15 @@
+---
+// A picture link to a case study: on the Work page and as "next case" at the end of each one.
+import Still from './Still.astro';
+import { scenes } from '../content/scenes';
+import type { Study } from '../content/projects';
+interface Props { project: Study; wide?: boolean; lead?: string; eager?: boolean }
+const { project, wide = false, lead, eager } = Astro.props, { study } = project;
+---
+<a class:list={['tile', study.scene, study.ground, { wide }]} href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/work/${project.slug}/`}>
+  {study.ground === 'split'
+    ? <div class="halves"><div><p class="label">{lead && <>{lead}: </>}<b>ZELKA Labs</b></p><h2>{study.problem}</h2></div><div><p class="label"><b>YVYLORA</b></p><p class="h">{study.solution}</p></div></div>
+    : <div><p class="label">{lead && <>{lead}: </>}<b>{project.name}</b>{!lead && <> {project.label}</>}</p><h2><span>{study.problem}</span> {study.solution}</h2></div>}
+  <div class="pic" style={`view-transition-name:scene-${study.scene}`}><Still scene={study.scene} only={wide ? 'box' : 'phone'} alt={scenes[study.scene].alt} eager={eager} /></div>
+  {study.value && <p class:list={['glass', { k: study.ground === 'split' }]}><strong>{study.value}</strong> {study.proof}</p>}
+</a>

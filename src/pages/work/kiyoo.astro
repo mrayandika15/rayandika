@@ -1,145 +1,142 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import {projects, nextProject} from '../../content/projects';
-const project = projects.find(item => item.slug === 'kiyoo')!;
-const next = nextProject(project.slug);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const img = (name: string) => `${base}/images/kiyoo/${name}`;
-
-interface Shot { file: string; full?: string; width: number; height: number; alt: string; caption: string; narrow?: boolean; }
-const parts: {title: string; note: string; paragraphs: string[]; shots: Shot[]}[] = [
-  {
-    note: 'part one: finance',
-    title: 'A finance tracker that fills itself.',
-    paragraphs: [
-      'The Gmail API watches the owner’s inbox for payment notifications. Each one triggers an AI agent that records the transaction (amount, who paid, daily / opex / capex) and, for every Shopee withdrawal, decides how much is capital and how much is profit.',
-      'A Telegram bot posts each transaction as it lands and a summary every night.',
-    ],
-    shots: [
-      { file: '04-finance-auto-logged.webp', full: '04-finance-auto-logged-full.webp', width: 1600, height: 1000,
-        alt: 'Finance page listing spending transactions by day, each tagged DAILY with the staff member who paid and an envelope icon marking it as logged from email, with a green Lunas button and the month’s total spending on the right.',
-        caption: 'Finance: every transaction with a ✉ icon was logged automatically from a payment email. “Lunas” = paid; “Pengeluaran” = spending, “Pemasukan” = income.' },
-      { file: '08-telegram-agent.webp', width: 640, height: 968, narrow: true,
-        alt: 'Telegram chat with the shop’s bot: one message per transaction as it lands, a nightly summary grouped by staff member, a Shopee withdrawal notice, and a morning ad recap with net ROAS.',
-        caption: 'The Telegram bot: live transactions, the nightly summary, and the morning ad recap. “Penarikan” = withdrawal, “Iklan” = ads.' },
-      { file: '03-report-withdrawals.webp', full: '03-report-withdrawals-full.webp', width: 1600, height: 1000,
-        alt: 'Report page for November 2026 with capital and profit balances, a daily bookkeeping chart split into capital and profit, weekly cash flow, and a table splitting each Shopee withdrawal into capital and profit.',
-        caption: 'Report: each Shopee withdrawal split into “Modal” (capital to put back) and “Profit”, plus daily bookkeeping and weekly cash flow (“Masuk” = in, “Keluar” = out).' },
-    ],
-  },
-  {
-    note: 'part two: marketing',
-    title: 'Real ROAS instead of Shopee’s ROAS.',
-    paragraphs: [
-      'Shopee orders and ad spend are synced in. The dashboard counts only money that actually lands in the balance, after fees, cancellations, returns, and product cost (HPP per product).',
-      'Every morning an agent recaps yesterday’s ads against real orders (“ROAS bersih”). It also compares campaign settings (GMV Max Auto vs target ROAS) and daily budget ranges, so the owner can see which actually earns more profit per day.',
-    ],
-    shots: [
-      { file: '02-marketing-ad-comparison.webp', full: '02-marketing-ad-comparison-full.webp', width: 1600, height: 1000,
-        alt: 'Two comparison panels: GMV Max Auto versus target-ROAS campaigns (ROAS 8.3 and 6), and days grouped by daily ad spend, each showing ad cost, orders, money in, net ROAS and profit per day.',
-        caption: 'Which settings earn more? Days grouped by campaign type and by daily ad budget (“Iklan/hari” = ads per day, “Profit/hari” = profit per day, “hari” = days).' },
-    ],
-  },
-  {
-    note: 'part three: production',
-    title: 'Tailor (vendor) tracking.',
-    paragraphs: [
-      'A daily log of pieces sent out and received, per tailor and per product. It shows what’s still with each tailor and calculates wages owed, and feeds the stock page.',
-    ],
-    shots: [
-      { file: '05-tailor-tracking.webp', full: '05-tailor-tracking-full.webp', width: 1600, height: 1000,
-        alt: 'Tailor page for one day: tailor and product selectors showing pieces still with each tailor, Keluar and Terima counters, and the day’s log with wages.',
-        caption: '“Penjahit” = tailor. Log pieces “Keluar” (sent out) and “Terima” (received) per tailor and product; “di penjahit” shows what’s still with them and “upah” the wages.' },
-      { file: '06-stock.webp', full: '06-stock-full.webp', width: 1600, height: 1000,
-        alt: 'Stock page with totals for products, variants, units and a low-stock alert, above a product with its variants and editable unit counts.',
-        caption: 'Stock, fed by the tailor log: products, variants, total units, and a low-stock alert (“Stok ≤ 5”).' },
-    ],
-  },
+import CaseStudy from '../../components/CaseStudy.astro';
+import Shot from '../../components/Shot.astro';
+import Icon from '../../components/Icon.astro';
+import { study } from '../../content/projects';
+const project = study('kiyoo'), dir = 'kiyoo';
+const facts = [
+  { term: 'Type', text: 'Client project' },
+  { term: 'Live shop', text: '', links: [{ label: 'kiyoo.id', href: project.url }] },
+  { term: 'Focus', text: 'AI agents, e-commerce operations' },
+  { term: 'My role', text: 'Designed and built end to end' },
 ];
-
-const stats = [
-  { value: '1,083', label: 'clean orders', detail: '1,427 created; 169 unpaid, 170 cancelled, 5 returned filtered out', color: 'butter' },
-  { value: '4.82', label: 'net ROAS', detail: 'on money that actually landed: Rp126.07M in, Rp26.13M on ads', color: 'mint' },
-  { value: 'Rp48.85M', label: 'profit after ads and product cost', detail: 'all orders since 4 Sep 2026 (81 days)', color: 'lavender' },
-  { value: 'Rp45k', label: 'profit per order', detail: 'Rp116,406 in · Rp24,128 ads · Rp47,174 product cost · Rp45,104 profit', color: 'blush' },
-  { value: '6.99 vs 4.24', label: 'net ROAS by daily ad budget', detail: 'under Rp200k (14 days) vs above Rp400k (13 days); big days still earn more profit/day: Rp847k vs Rp565k', color: 'mint' },
-  { value: '15', label: 'withdrawals split automatically', detail: 'every withdrawal since bookkeeping went live on 1 Nov: 286 orders', color: 'butter' },
+// One clean order on average, in rupiah. The three trays of the 3D parcel, from top to bottom.
+const trays = [
+  { name: 'Profit', value: 45104, colour: '#ff7db4', note: 'What the shop keeps' },
+  { name: 'Product cost', value: 47174, colour: '#cdb5f3', note: 'Goes back into stock' },
+  { name: 'Ads', value: 24128, colour: '#ffc23d', note: 'Shopee ad spend' },
 ];
-const stack = ['Next.js', 'Supabase (Postgres)', 'Gmail API', 'Cloudinary', 'AI agents', 'Telegram Bot'];
+const total = trays.reduce((sum, tray) => sum + tray.value, 0), number = (value: number) => value.toLocaleString('en-US');
+const mails = [['Bayar Shopee', '856.504'], ['Qris Shopee', '150.200'], ['Qris Tokopedia', '7.180']];
+const steps = [
+  { icon: 'mail', title: 'A payment email arrives', text: 'The Gmail API watches the owner’s inbox for payment notifications.' },
+  { icon: 'agent', title: 'An AI agent reads it', text: 'It notes the amount, who paid, and whether it is daily, opex or capex.' },
+  { icon: 'book', title: 'The books update', text: 'For every Shopee withdrawal it decides how much is capital and how much is profit.' },
+  { icon: 'send', title: 'Telegram says so', text: 'A bot posts each transaction as it lands, and a summary every night.' },
+] as const;
+const funnel = [
+  { name: 'Orders created', value: 1427 },
+  { name: 'Paid', value: 1258, lost: '169 unpaid' },
+  { name: 'Not cancelled', value: 1088, lost: '170 cancelled' },
+  { name: 'Clean orders', value: 1083, lost: '5 returned' },
+];
+const budgets = [
+  { title: 'Net ROAS', unit: (v: number) => v.toFixed(2), small: 6.99, big: 4.24 },
+  { title: 'Profit per day', unit: (v: number) => `Rp${v}k`, small: 565, big: 847 },
+];
 ---
-<BaseLayout title={project.name} description={project.description} active="work" ogImage={{ src: 'images/og/kiyoo.jpg', width: 1200, height: 630, alt: 'Kiyoo back office, Marketing for all orders: Rp126.07M money in, 1,083 clean orders, net ROAS 4.82, Rp48.85M profit.' }}>
-  <article class="case-study kiyoo-case section-pad">
-    <a class="ink-link back-link" href={`${base}/work/`}>← Back to selected work</a>
-    <header class="case-header enter">
-      <div>
-        <span class="mono case-client"><img class="client-mark" src={`${base}/${project.logo!.src}`} alt="" width="501" height="520" />✦ File {project.number} / {project.category}</span>
-        <h1 class="hook-title case-hook"><span class="hook-line hook-problem"><span class="hook-label mono">Problem</span>{project.short!.problem}</span><span class="hook-line hook-solution"><span class="hook-label mono">Solution</span>{project.short!.line}</span></h1>
-        <p>{project.description}</p>
-        <div class="case-tags">{project.tags.map(tag => <span class="torn butter mono">{tag}</span>)}</div>
-      </div>
-      <dl class="case-facts">
-        <div class="torn lavender"><dt>Type</dt><dd>Client project</dd></div>
-        <div class="torn butter"><dt>Live shop</dt><dd><a class="case-fact-link" href={project.url} target="_blank" rel="noopener noreferrer">kiyoo.id ↗<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
-        <div class="torn mint"><dt>Focus</dt><dd>AI agents · E-commerce ops</dd></div>
-        <div class="torn blush"><dt>Role</dt><dd>Designed and built end to end</dd></div>
-      </dl>
-    </header>
+<CaseStudy project={project} facts={facts}
+  state={['Kiyoo sells K-pop merch and cute everyday goods on Shopee.', 'Like most small shops, it was hard to manage on three fronts at once: finance, marketing, and data.']}
+  ogAlt="Kiyoo: every order shows its real profit. A parcel cut into three trays for ads, product cost and profit."
+  stack={['Next.js', 'Supabase (Postgres)', 'Gmail API', 'Cloudinary', 'AI agents', 'Telegram bot']} role="Client project. Designed and built end to end.">
+  <Shot slot="beside" dir={dir} eager shot={{ file: '07-storefront-phone.webp', full: '07-storefront-full.webp', width: 956, height: 1400,
+    alt: 'Kiyoo’s own ordering page: a grey koala mascot on a pink background with coins and hearts, the word Kiyoo in pink, a short welcome and a button for regular orders.',
+    caption: 'The shop’s own order page. The work below sits behind it.' }} />
 
-    <figure class="case-hero case-shot-hero reveal">
-      <a href={img('01-marketing-overview-full.webp')} target="_blank" rel="noopener"><img src={img('01-marketing-overview.webp')} width="1600" height="1000" alt="Marketing dashboard for all orders: Rp126.07M money in, 1,083 clean orders, net ROAS 4.82, Rp48.85M profit, a per-order breakdown, and an order funnel from 1,427 created to 1,083 clean." /><span class="sr-only"> (open full-size image)</span></a>
-      <figcaption>Real data from the shop’s private back office: all orders since 4 Sep 2026 (“Semua”), names masked. “Uang masuk” = money in, “Order bersih” = clean orders, “ROAS bersih” = net ROAS. “Per order bersih” breaks one clean order into money in, ad cost, and product cost (HPP).</figcaption>
-    </figure>
+  <section class="wrap ch">
+    <h2><span>Three fronts at once.</span> No data to steer by.</h2>
+    <ul class="trio">
+      <li class="cell"><div class="split">
+        <div class="draw mails" aria-hidden="true">{mails.map(([name, value]) => <p class="bit"><Icon name="mail" /><b>{name}</b><span>−Rp{value}</span></p>)}</div>
+        <div class="words"><h3>Spending lived in notification emails.</h3><p>Bank and e-wallet emails piled up and nobody had time to log them. The owner couldn’t see where the money went, or how much of each Shopee withdrawal was capital to put back versus actual profit.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw" aria-hidden="true"><div class="bit slip"><p><b>Shopee’s ROAS</b></p><p><span>Gross sales</span><b>counted</b></p>{['Fees', 'Cancellations', 'Returns', 'Product cost'].map(item => <p class="not"><span>{item}</span><b>left out</b></p>)}</div></div>
+        <div class="words"><h3>Shopee’s ROAS looked fine but wasn’t real.</h3><p>It’s calculated on gross sales, before Shopee’s fees, cancellations, returns, and the cost of the product. A “good” campaign could still be losing money.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw chat" aria-hidden="true">{['Pieces sent out', 'Pieces back', 'Wages owed'].map(item => <p class="bit"><span>{item}</span><b>?</b></p>)}</div>
+        <div class="words"><h3>Production was tracked in chat.</h3><p>Pieces sent to home tailors and pieces returned weren’t recorded, so stock and wages owed were guesses.</p></div>
+      </div></li>
+    </ul>
+  </section>
 
-    <div class="case-story kiyoo-story">
-      <section class="story-text reveal">
-        <span class="hand">the problem</span>
-        <h2>Three fronts at once.<br />No data to steer by.</h2>
-        <p>Kiyoo is an online shop selling K-pop merch and cute everyday goods on Shopee. Like most small shops, it was hard to manage on three fronts at once: finance, marketing, and data.</p>
-        <ul class="problem-list">
-          <li><span class="torn butter">01</span><p><strong>Spending lived in bank and e-wallet notification emails.</strong> Nobody had time to log them, so the owner couldn’t see where the money went, or how much of each Shopee withdrawal was capital to put back versus actual profit.</p></li>
-          <li><span class="torn mint">02</span><p><strong>Shopee’s ROAS looked fine but wasn’t real.</strong> It’s calculated on gross sales, before Shopee’s fees, cancellations, returns, and the cost of the product. A “good” campaign could still be losing money.</p></li>
-          <li><span class="torn blush">03</span><p><strong>Production was tracked in chat.</strong> Pieces sent to home tailors and pieces returned weren’t recorded, so stock and wages owed were guesses.</p></li>
-        </ul>
-        <p>Marketing needed to be data-driven, and the data didn’t exist yet.</p>
-      </section>
+  <section class="wrap ch">
+    <div class="row2"><h2>One average order, taken apart.</h2><p class="text soft">Rp{number(total)} lands in the balance for a clean order. The dashboard counts what is left after fees, cancellations and returns, then takes off ads and product cost.</p></div>
+    <dl class="trays">{trays.map(tray => <div style={`--v:${(tray.value / total * 100).toFixed(1)};background:${tray.colour}`}><dt><b>{tray.name}</b><span>{tray.note}</span></dt><dd>Rp{number(tray.value)}</dd></div>)}</dl>
+  </section>
 
-      <span class="hand story-divider reveal">what I built ↓</span>
-
-      {parts.map((part, i) => (
-        <section class="story-part">
-          <div class="story-text reveal">
-            <span class="hand">{part.note}</span>
-            <h2><span class="part-number display">0{i + 1}</span> {part.title}</h2>
-            {part.paragraphs.map(text => <p>{text}</p>)}
-          </div>
-          <div class="shot-row">
-            {part.shots.map(shot => (
-              <figure class:list={['case-shot', 'reveal', { 'case-shot-narrow': shot.narrow }]}>
-                <a href={img(shot.full ?? shot.file)} target="_blank" rel="noopener"><img src={img(shot.file)} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" /><span class="sr-only"> (open full-size image)</span></a>
-                <figcaption>{shot.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section class="story-results reveal" aria-labelledby="results-title">
-        <span class="hand">the result</span>
-        <h2 id="results-title">All orders, real numbers.</h2>
-        <ul class="stat-grid">
-          {stats.map(stat => <li class:list={['stat-note', stat.color]}><span class="stat-value display">{stat.value}</span><span class="stat-label">{stat.label}</span><span class="stat-detail mono">{stat.detail}</span></li>)}
-        </ul>
-        <p class="results-note">The owner gets the day’s money and ad numbers in Telegram, without opening three dashboards.</p>
-      </section>
-
-      <section class="story-text reveal">
-        <span class="hand">built with</span>
-        <div class="case-tags stack-tags">{stack.map((tool, i) => <span class:list={['torn', ['butter', 'mint', 'lavender', 'blush'][i % 4]]}>{tool}</span>)}</div>
-        <span class="hand role-note">my role</span>
-        <p>Client project. Designed and built end to end.</p>
-      </section>
+  <section class="wrap ch">
+    <p class="label"><b>Finance</b></p><h2>A finance tracker that fills itself</h2>
+    <ol class="line">{steps.map(step => <li><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+    <div class="duet">
+      <Shot dir={dir} tilt shot={{ file: '04-finance-auto-logged.webp', full: '04-finance-auto-logged-full.webp', width: 1600, height: 1000,
+        alt: 'Finance page listing spending transactions by day, each tagged DAILY with the staff member who paid and an envelope icon marking it as logged from email, with a green Lunas button and the month’s total spending on the right.',
+        caption: 'Finance: every transaction with an envelope icon was logged automatically from a payment email. “Lunas” = paid, “Pengeluaran” = spending, “Pemasukan” = income.' }} />
+      <Shot dir={dir} shot={{ file: '08-telegram-agent.webp', width: 640, height: 968,
+        alt: 'Telegram chat with the shop’s bot: one message per transaction as it lands, a nightly summary grouped by staff member, a Shopee withdrawal notice, and a morning ad recap with net ROAS.',
+        caption: 'The Telegram bot: live transactions, the nightly summary, and the morning ad recap. “Penarikan” = withdrawal, “Iklan” = ads.' }} />
     </div>
+    <div class="panel split-panel">
+      <div><strong class="fig">15</strong><p class="big">withdrawals split into capital and profit by the agent, every one since bookkeeping went live on 1 November: 286 orders.</p></div>
+      <Shot dir={dir} shot={{ file: '03-report-withdrawals.webp', full: '03-report-withdrawals-full.webp', width: 1600, height: 1000,
+        alt: 'Report page for November 2026 with capital and profit balances, a daily bookkeeping chart split into capital and profit, weekly cash flow, and a table splitting each Shopee withdrawal into capital and profit.',
+        caption: 'Report: each Shopee withdrawal split into “Modal” (capital to put back) and “Profit”, plus daily bookkeeping and weekly cash flow (“Masuk” = in, “Keluar” = out).' }} />
+    </div>
+  </section>
 
-    <a class="next-project" href={`${base}/work/${next.slug}/`}><span class="hand">next file →</span><span class="display">{next.name}</span><span aria-hidden="true">↗</span></a>
-  </article>
-</BaseLayout>
+  <section class="wrap ch">
+    <p class="label"><b>Marketing</b></p>
+    <div class="row2"><h2>Real ROAS instead of Shopee’s ROAS</h2><div class="text soft"><p>Shopee orders and ad spend are synced in, and only money that actually lands is counted. Every morning an agent recaps yesterday’s ads against real orders.</p></div></div>
+    <div class="duo">
+      <figure class="cell pad"><div><h3>Not every order is an order</h3>
+        <ul class="bars">{funnel.map((step, i) => <li style={`--v:${(step.value / 14.27).toFixed(1)}%`} class:list={{ hot: i === funnel.length - 1 }}><p><b>{step.name}</b>{step.lost && <span>{step.lost}</span>}</p><i></i><strong>{number(step.value)}</strong></li>)}</ul>
+        <figcaption class="soft">All orders since 4 September 2026</figcaption></div></figure>
+      <figure class="cell pad"><div><h3>Small budgets look better. Big ones earn more.</h3>
+        <div class="versus">{budgets.map(item => <ul class="bars"><li class="cap"><b>{item.title}</b></li><li style={`--v:${(item.small / Math.max(item.small, item.big) * 100).toFixed(1)}%`} class:list={{ hot: item.small > item.big }}><p>Under Rp200k a day</p><i></i><strong>{item.unit(item.small)}</strong></li><li style={`--v:${(item.big / Math.max(item.small, item.big) * 100).toFixed(1)}%`} class:list={{ hot: item.big > item.small }}><p>Above Rp400k a day</p><i></i><strong>{item.unit(item.big)}</strong></li></ul>)}</div>
+        <figcaption class="soft">14 days under Rp200k of ads, 13 days above Rp400k. It compares days, it is not an A/B test.</figcaption></div></figure>
+    </div>
+    <div class="panel"><Shot dir={dir} tilt shot={{ file: '02-marketing-ad-comparison.webp', full: '02-marketing-ad-comparison-full.webp', width: 1600, height: 1000,
+      alt: 'Two comparison panels: GMV Max Auto versus target-ROAS campaigns (ROAS 8.3 and 6), and days grouped by daily ad spend, each showing ad cost, orders, money in, net ROAS and profit per day.',
+      caption: 'Which settings earn more? Days grouped by campaign type and by daily ad budget, so the owner can see it for each. “Iklan/hari” = ads per day, “Profit/hari” = profit per day, “hari” = days.' }} /></div>
+  </section>
+
+  <section class="wrap ch">
+    <p class="label"><b>Production</b></p>
+    <div class="row2"><h2>Tailors and stock, counted</h2><p class="text soft">A daily log of pieces sent out and received, per tailor and per product. It shows what’s still with each tailor, calculates wages owed, and feeds the stock page.</p></div>
+    <div class="phone-and-page">
+      <Shot dir={dir} shot={{ file: '05-tailor-form.webp', full: '05-tailor-tracking-full.webp', width: 885, height: 1600,
+        alt: 'Tailor page for one day: tailor and product selectors showing pieces still with each tailor, Keluar and Terima counters, and the day’s log with wages.',
+        caption: 'One day per tailor and product: “Keluar” = sent out, “Terima” = received, “di penjahit” = still with the tailor, “upah” = wages.' }} />
+      <Shot dir={dir} tilt shot={{ file: '06-stock-list.webp', full: '06-stock-full.webp', width: 1400, height: 1233,
+        alt: 'Stock page with totals for products, variants, units and a low-stock alert, above a product with its variants and editable unit counts.',
+        caption: 'Stock, fed by the tailor log: products, variants, total units, and a low-stock alert (“Stok ≤ 5”).' }} />
+    </div>
+  </section>
+
+  <section class="wrap ch">
+    <div class="row2"><h2>All orders, real numbers</h2><p class="text soft">The owner gets the day’s money and ad numbers in Telegram, without opening three dashboards.</p></div>
+    <ul class="bento">
+      <li class="w7 hot"><strong class="fig">Rp48.85M</strong><p><b>profit after ads and product cost</b><span>all orders since 4 September 2026, 81 days</span></p></li>
+      <li class="w5"><strong class="fig">4.82</strong><p><b>net ROAS</b><span>on money that actually landed: Rp126.07M in, Rp26.13M on ads</span></p></li>
+      <li class="w5"><strong class="fig">1,083</strong><p><b>clean orders</b><span>1,427 created, minus the unpaid, cancelled and returned ones</span></p></li>
+      <li class="w7"><strong class="fig">Rp45,104</strong><p><b>profit per order</b><span>of the Rp{number(total)} that lands, after Rp24,128 for ads and Rp47,174 for the product</span></p></li>
+      <li class="w12"><Shot dir={dir} shot={{ file: '01-marketing-overview.webp', full: '01-marketing-overview-full.webp', width: 1600, height: 1000,
+        alt: 'Marketing dashboard for all orders: Rp126.07M money in, 1,083 clean orders, net ROAS 4.82, Rp48.85M profit, a per-order breakdown, and an order funnel from 1,427 created to 1,083 clean.',
+        caption: 'Real data from the shop’s private back office: all orders since 4 Sep 2026 (“Semua”), names masked, amounts in Indonesian rupiah. “Uang masuk” = money in, “Order bersih” = clean orders, “ROAS bersih” = net ROAS, “HPP” = product cost.' }} /></li>
+    </ul>
+  </section>
+</CaseStudy>
+
+<style>
+  .mails .bit { display: flex; align-items: center; gap: .6em; width: 17em; left: 9%; top: 15%; rotate: -4deg; } .mails .bit:nth-child(2) { left: 17%; top: 39%; rotate: 2.5deg; } .mails .bit:nth-child(3) { left: 7%; top: 63%; rotate: -1.5deg; } .mails span { margin-left: auto; } .mails :global(.icon) { color: #c22b6d; }
+  .slip { left: 50%; top: 7%; translate: -50%; width: 14.5em; padding: 1em 1.2em; rotate: -1.5deg; border-radius: .5em; } .slip p { display: flex; justify-content: space-between; padding-block: .32em; border-top: 1px solid rgb(0 0 0 / .1); } .slip p:first-child { border: 0; font-size: 1.12em; } .not { color: #6d6468; } .not b { color: #b3164f; }
+  .chat .bit { display: flex; align-items: center; gap: .8em; border-radius: 1.2em 1.2em 1.2em .3em; padding: .5em 1.1em; } .chat .bit b { font-size: 2em; line-height: 1.1; color: #c22b6d; } .chat .bit:nth-child(1) { left: 8%; top: 12%; } .chat .bit:nth-child(2) { right: 8%; top: 39%; border-radius: 1.2em 1.2em .3em 1.2em; background: #ffd7e6; } .chat .bit:nth-child(3) { left: 14%; top: 66%; }
+  .trays { display: grid; gap: clamp(8px, .7vw, 12px); color: #1d0a14; } .trays > div { height: calc(var(--v) * clamp(5.2px, .47vw, 8.4px)); border-radius: clamp(16px, 1.7vw, 30px); padding: 0 clamp(18px, 2.6vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .trays dt b { display: block; font-size: clamp(20px, 2.3vw, 44px); letter-spacing: -.03em; line-height: 1.15; } .trays dd { font-size: clamp(38px, 6.8vw, 132px); font-weight: 700; letter-spacing: -.06em; line-height: 1; white-space: nowrap; }
+  .pad > div { padding: clamp(22px, 2.6vw, 48px); gap: clamp(22px, 2.6vw, 44px); } .pad figcaption { font-size: .86em; } .pad > div > :is(.bars, .versus) { flex: 1; align-content: space-between; }
+  .bars { display: grid; gap: clamp(14px, 1.3vw, 22px); } .bars li:not(.cap) { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; } .bars p { grid-column: 1 / -1; display: flex; justify-content: space-between; } .bars p span { color: var(--soft); } .bars i { height: 22px; width: var(--v); border-radius: 0 5px 5px 0; background: #6b6470; } .bars .hot i { background: var(--tint); } .bars strong { font-size: 1.3em; letter-spacing: -.02em; line-height: 1; } .versus { display: grid; gap: clamp(24px, 2.6vw, 44px); }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) { .trays dt span { display: block; line-height: 1.3; } }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .bars i { transform-origin: 0 0; animation: grow both linear; animation-timeline: view(); animation-range: entry 20% cover 40%; } @keyframes grow { from { transform: scaleX(0); } }
+    .trays > div { animation: part both linear; animation-timeline: view(); animation-range: entry 0% cover 40%; } .trays > :nth-child(1) { --from: 70px; } .trays > :nth-child(3) { --from: -50px; } @keyframes part { from { transform: translateY(var(--from, 0)) scale(.97); } } } }
+</style>

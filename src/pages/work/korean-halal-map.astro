@@ -1,0 +1,45 @@
+---
+import SmallStudy from '../../components/SmallStudy.astro';
+import KoreaDots from '../../components/KoreaDots.astro';
+import { small } from '../../content/projects';
+import data from '../../content/halal-map.json';
+const project = small.find(item => item.slug === 'korean-halal-map')!, number = (value: number) => value.toLocaleString('en-US');
+const kinds = [['restaurant', 'Restaurants'], ['mosque', 'Mosques'], ['accommodation', 'Places to stay'], ['grocery', 'Groceries']] as const;
+const status = [['Halal certified', data.status.halal_certified], ['Muslim friendly', data.status.muslim_friendly], ['Partially halal', data.status.partially_halal], ['Seafood only', data.status.seafood_only], ['Vegetarian', data.status.vegetarian], ['Not known', data.status.unknown]] as const;
+const cities = (['Seoul', 'Gyeonggi', 'Busan', 'Jeju', 'Incheon', 'Gangwon'] as const).map(name => [name, data.city[name]] as const);
+const bars = [{ title: 'What is halal about it?', rows: status, note: 'All places, one label each' }, { title: 'Where are they?', rows: cities, note: `The six areas with the most places. ${data.city.none} places name no area.` }];
+---
+<SmallStudy project={project} look="dark" tint="#1fc77e" ink="#00190d" facts={[['Type', 'Personal project'], ['Data', `${number(data.total)} places`], ['Stage', 'Data ready, interface next']]}
+  state={['Where can you eat halal in Korea?', 'The answer sat in one map file that is hard to search. So the first step was to turn it into clean data.']}>
+  <div slot="top" class="atlas">
+    <fieldset class="pick"><legend class="sr">Show on the map</legend>
+      <label><input type="radio" name="kind" value="all" checked /><span>All places <b>{number(data.total)}</b></span></label>
+      {kinds.map(([id, name]) => <label><input type="radio" name="kind" value={id} /><span>{name} <b>{number(data.kinds[id])}</b></span></label>)}
+    </fieldset>
+    <div class="seoul"><KoreaDots part="seoul" /><p><b>Seoul, up close</b><br /><span class="soft">{data.city.Seoul} places in one city</span></p></div>
+    <div class="korea"><KoreaDots part="korea" />{data.cities.map(city => <span style={`left:${city.x}%;top:${city.y}%`} aria-hidden="true">{city.name}</span>)}</div>
+  </div>
+  <section class="wrap ch">
+    <h2>What the data knows</h2>
+    <div class="duo">{bars.map(chart => <figure class="cell pad"><div><h3>{chart.title}</h3><ul class="bars">{chart.rows.map(([name, value]) => <li style={`--v:${(value / Math.max(...chart.rows.map(row => row[1])) * 100).toFixed(1)}%`}><p>{name}</p><i></i><strong>{value}</strong></li>)}</ul><figcaption class="soft">{chart.note}</figcaption></div></figure>)}</div>
+  </section>
+  <section class="wrap ch">
+    <h2><span>From one file</span> to a map you can ask.</h2>
+    <ol class="line">
+      <li><h3>One map file</h3><p>A KMZ, the format of Google Earth, with a name, a point and free text for every place.</p></li>
+      <li><h3>A script reads it</h3><p>It sorts the free text into a kind of place, a halal status, a city, opening hours and a phone number.</p></li>
+      <li><h3>Clean data</h3><p>{number(data.total)} places as GeoJSON, ready for any map.</p></li>
+      <li class="todo"><h3>Next: the map itself</h3><p>A list, a search and a map around you. This part isn’t built yet.</p></li>
+    </ol>
+  </section>
+</SmallStudy>
+
+<style>
+  .atlas { display: grid; grid-template: auto 1fr / 5fr 7fr; gap: clamp(24px, 3vw, 56px); align-items: end; margin-top: clamp(20px, 3vw, 56px); }
+  .pick { grid-column: 1; border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-self: start; } .pick label { cursor: pointer; } .pick input { position: absolute; opacity: 0; } .pick span { display: block; padding: .72em 1.2em; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); font-weight: 600; transition: background .25s, color .25s; } .pick b { opacity: .72; margin-left: .25em; } .pick input:checked + span { background: var(--tint); color: var(--tint-ink); box-shadow: none; } .pick input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
+  .korea { position: relative; grid-area: 1 / 2 / 3 / 3; } .korea > span { position: absolute; translate: 1.1em -50%; font-size: clamp(13px, 1.05vw, 19px); font-weight: 650; text-shadow: 0 0 6px #000, 0 0 12px #000, 0 0 3px #000; } .seoul { grid-column: 1; display: grid; gap: 1.1em; } .seoul > :global(svg) { border-radius: var(--r); background: #0d1411; box-shadow: inset 0 0 0 1px var(--hair); }
+  .atlas :global(path) { stroke: #1fc77e; transition: stroke .35s, opacity .35s; } .atlas:has([value=restaurant]:checked) :global(path:not(.restaurant, .land)), .atlas:has([value=mosque]:checked) :global(path:not(.mosque, .land)), .atlas:has([value=accommodation]:checked) :global(path:not(.accommodation, .land)), .atlas:has([value=grocery]:checked) :global(path:not(.grocery, .land)) { stroke: #56605b; opacity: .5; }
+  .bars li { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; } .bars p { grid-column: 1 / -1; } .bars { display: grid; gap: clamp(12px, 1.1vw, 20px); } .bars i { height: 20px; width: var(--v); border-radius: 0 5px 5px 0; background: var(--tint); } .bars strong { font-size: 1.2em; line-height: 1; } .pad > div { padding: clamp(22px, 2.6vw, 48px); gap: clamp(22px, 2.6vw, 44px); } .pad figcaption { font-size: .86em; margin-top: auto; }
+  .todo { border-top-style: dashed !important; } .todo::before { background: #000 !important; box-shadow: inset 0 0 0 2px var(--tint), 0 0 0 6px #000 !important; }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) { .atlas { grid-template: none; } .pick, .korea, .seoul { grid-area: auto; } .korea { order: 1; } .seoul { order: 2; } .todo { border-top-style: none !important; } }
+</style>

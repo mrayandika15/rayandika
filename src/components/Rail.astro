@@ -1,0 +1,19 @@
+---
+// The lines on the right edge of the home page: one long line per screen, short ones in between. src/scripts/rail.ts brings them to life; without it they stay away.
+/** `tile` is the small picture of that screen, public/images/3d/tile-*.webp. */
+interface Props { screens: { id: string; name: string; tile: string }[] }
+const { screens } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<nav class="rail" aria-label="On this page" hidden>
+  <div>
+    {screens.map(({ id, name }) => <a href={`#${id}`} draggable="false"><i></i><span class="sr">{name}</span></a>)}
+    <div class="tip" aria-hidden="true">
+      <div class="film"><div>{screens.map(({ tile }) => <img src={`${base}/images/3d/tile-${tile}.webp`} width="336" height="336" alt="" loading="lazy" decoding="async" />)}</div></div>
+      <div class="names"><div>{screens.map(({ name }) => <b>{name}</b>)}</div></div>
+    </div>
+  </div>
+</nav>
+<script>
+  import '../scripts/rail';
+</script>

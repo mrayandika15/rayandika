@@ -1,15 +1,51 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Polaroid from '../components/Polaroid.astro';
-import ContactCta from '../components/ContactCta.astro';
-import {experience} from '../content/experience';
-import {profile, recentWork} from '../content/profile';
-import {projects} from '../content/projects';
+import Face from '../components/Face.astro';
+import Closing from '../components/Closing.astro';
+import Footer from '../components/Footer.astro';
+import Logo from '../components/Logo.astro';
+import { experience, services } from '../content/experience';
+import { profile } from '../content/profile';
+import { studies } from '../content/projects';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const recent = recentWork.map(item => ({...item, name: projects.find(project => project.slug === item.slug)!.name}));
+const steps = [
+  { title: 'Understand the actual problem.', text: 'Map the business process, its bottlenecks, and the outcome you need. Decide which steps benefit from automation.' },
+  { title: 'Make the pieces make sense.', text: 'Define agent responsibilities, shared context, tool integrations, and the checkpoints that need a human decision.' },
+  { title: 'Build, try, and make it better.', text: 'Implement the workflow and supporting software, validate how the pieces work together, and refine reliability and usability.' },
+];
 ---
-<BaseLayout title="About" description="Muhammad Rayandika, AI Agent Engineer in Bandung, Indonesia. Software Engineer Lead at Potenlab with 5 years in software engineering, building AI agents, workflow automation and landing pages." active="about">
-  <header class="page-heading enter"><span class="hand">a little more about me</span><h1 class="display">About</h1></header>
-  <div class="about-page section-pad"><nav class="note-nav" aria-label="About sections"><a class="torn yellow" href="#main-bio">↳ Main bio</a><a class="torn mint" href="#experience">↳ Experience</a><a class="torn pink" href="#my-approach">↳ My approach</a><a class="torn blue" href="#my-tools">↳ My tools</a></nav><div class="bio-pages"><section class="bio-sheet reveal" id="main-bio"><span class="torn butter note-heading mono">Main bio</span><Polaroid src={profile.portrait} alt="Muhammad Rayandika smiling" caption="hello from Bandung ☀" class="bio-photo" eager /><p class="hand bio-lead">I build AI agent teams that turn complex business processes into useful, connected workflows.</p><p>I'm <strong>{profile.name}</strong>, an <strong>{profile.role}</strong> based in {profile.location}. I bring <strong>5 years of software engineering experience</strong> to the systems I build.</p><p>I specialize in agent workflows with human checkpoints, multi-agent systems, and RAG document agents. I design intelligent agents that collaborate, automate complex workflows, and integrate with existing business tools.</p><p>My foundation is full-stack software engineering: Python and Java services, reusable frontend libraries, web and mobile applications, and interactive GIS interfaces. Combining that experience with AI orchestration helps me deliver scalable, reliable solutions that reduce manual work and support business growth.</p><div class="recent-work"><p class="hand recent-work-label">recent work ↓</p><ul>{recent.map((item, i) => <li><a href={`${base}/work/${item.slug}/`}><span class:list={['torn mono', ['butter','mint','lavender','blush'][i % 4]]}>{item.name}</span><span class="recent-work-hook">{item.hook}</span><span class="recent-work-arrow" aria-hidden="true">↗</span></a></li>)}</ul></div><span class="hand signature">Rayandika <span aria-hidden="true">✳</span></span></section><section class="bio-sheet reveal" id="experience"><span class="torn mint note-heading mono">Professional experience</span><h2>Agentic systems.<br />Engineering foundations.</h2><div class="experience-list">{experience.map((item)=><article class="experience-entry"><p class="mono experience-context">{item.context}{item.dates && <span class="experience-dates"> · {item.dates}</span>}</p><h3>{item.title}</h3>{item.projects && <p class="experience-projects">{item.projects}</p>}<ul>{item.bullets.map((bullet)=><li>{bullet}</li>)}</ul>{item.link && <a class="ink-link experience-link" href={`${base}/${item.link.href}`}>{item.link.label}</a>}</article>)}</div></section><section class="bio-sheet reveal" id="my-approach"><span class="torn blush note-heading mono">My approach</span><h2>Less magic.<br />More making it work.</h2><ol class="approach-list"><li><span>01</span><div><h3>Understand the actual problem.</h3><p>Map the business process, its bottlenecks, and the outcome you need. Decide which steps benefit from automation.</p></div></li><li><span>02</span><div><h3>Make the pieces make sense.</h3><p>Define agent responsibilities, shared context, tool integrations, and the checkpoints that need a human decision.</p></div></li><li><span>03</span><div><h3>Build, try, and make it better.</h3><p>Implement the workflow and supporting software, validate how the pieces work together, and refine reliability and usability.</p></div></li></ol></section><section class="bio-sheet reveal" id="my-tools"><span class="torn lavender note-heading mono">My tools</span><h2>Whatever helps<br />the idea happen.</h2><p>The AI tools from my recent case studies first, then the software engineering stack that turns them into working products.</p><div class="bio-tools">{profile.tools.map((tool,i)=><span class:list={['torn',['yellow','mint','lavender','blush'][i%4]]}>{tool}</span>)}</div><p class="hand">Always learning. Always another tab open.</p></section></div></div>
-  <ContactCta />
+<BaseLayout title="about" description="Muhammad Rayandika, AI Agent Developer in Bandung, Indonesia. Software Engineer Lead at Potenlab with 5 years in software engineering, building AI agents, workflow automation and landing pages." active="about" ground="dark">
+  <section class="lit dark about" data-ground="dark">
+    <div class="stage">
+      <Face pose="about" eager />
+      <div class="head"><p class="label">About</p><h1>I turn complex business processes into connected workflows.</h1></div>
+      <div class="foot"><div class="lead"><p>I’m {profile.name}, an {profile.role} in {profile.location}, with 5 years in software engineering.</p><a class="btn" href={`${base}/contact/`}>Let’s work together</a></div></div>
+    </div>
+  </section>
+
+  <div class="sheet" data-ground="light">
+    <section class="wrap gap-top pair" aria-labelledby="bio">
+      <h2 id="bio">Agents on top, engineering underneath</h2>
+      <div class="text">
+        <p>I specialize in agent workflows with human checkpoints, multi-agent systems, and RAG document agents. I design intelligent agents that collaborate, automate complex workflows, and integrate with existing business tools.</p>
+        <p>My foundation is full-stack software engineering: Python and Java services, reusable frontend libraries, web and mobile applications, and interactive GIS interfaces. Combining that experience with AI orchestration helps me deliver scalable, reliable solutions that reduce manual work and support business growth.</p>
+      </div>
+    </section>
+    <section class="wrap photos" style="margin-top:clamp(36px,5vw,88px)" aria-label="Photos">
+      <figure><img src={`${base}/images/scrapbook/setup.webp`} width="800" height="1030" style="aspect-ratio:7/6;object-fit:cover;object-position:50% 78%" loading="lazy" alt="My desk in Bandung: a monitor with a terminal open, a laptop beside it, and a cream and orange mechanical keyboard on a desk mat." /><figcaption>Where the agents get built.</figcaption></figure>
+      <figure><img src={`${base}/${profile.portrait}`} width="480" height="576" style="aspect-ratio:5/6;object-fit:cover" loading="lazy" alt={`${profile.name} smiling and waving, in square black glasses and a white T-shirt.`} /><figcaption>The real one, for comparison.</figcaption></figure>
+    </section>
+
+    <section class="wrap gap-top" aria-labelledby="help"><h2 id="help">How I can help</h2><ul class="rows" style="margin-top:clamp(28px,4vw,72px)">{services.map(item => <li><h3>{item.title}</h3><p>{item.description} <span class="soft">{item.deliverable}.</span></p></li>)}</ul></section>
+
+    <section class="wrap gap-top" aria-labelledby="experience"><h2 id="experience">Experience</h2>
+      <ul class="rows" style="margin-top:clamp(28px,4vw,72px)">{experience.map(item => <li><div class="job"><Logo of={item.logo} /><div><h3>{item.title}</h3><p class="soft" style="margin-top:.4em"><b>{item.context}</b>{item.dates && <><br />{item.dates.replace(' – ', ' to ')}</>}{item.projects && <><br />{item.projects}</>}</p></div></div><div class="text">{item.bullets.map(bullet => <p>{bullet}</p>)}{item.link && <p><a class="go" href={`${base}/${item.link.href}`}>{item.link.label}</a></p>}</div></li>)}</ul></section>
+
+    <section class="wrap gap-top" aria-labelledby="approach"><h2 id="approach">Less magic. More making it work.</h2><ol class="steps" style="margin-top:clamp(28px,4vw,72px)">{steps.map(step => <li><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol></section>
+
+    <section class="wrap gap-top pair" aria-labelledby="tools"><h2 id="tools">What I work with</h2><p class="big">{profile.tools.join(', ')}.</p></section>
+
+    <section class="wrap gap" aria-labelledby="recent"><h2 id="recent">Recent work</h2><ul class="rows" style="margin-top:clamp(28px,4vw,72px)">{studies.map(item => <li><a href={`${base}/work/${item.slug}/`}><h3>{item.name}</h3><p>{item.study.hook}</p></a></li>)}</ul></section>
+  </div>
+  <Closing><Footer /></Closing>
 </BaseLayout>

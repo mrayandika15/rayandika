@@ -52,5 +52,11 @@ for (const file of pages) {
   }
 }
 
+// the lines on the right edge of the home page: one per screen, in the same order
+const home = (await readFile(new URL('index.html', output), 'utf8')).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+const screens = [...home.matchAll(/<section\b[^>]*>/g)].map(([tag]) => tag.match(/\bid="([^"]+)"/)?.[1]);
+const lines = [...(home.match(/<nav class="rail"[\s\S]*?<\/nav>/)?.[0] ?? '').matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
+assert.deepEqual(lines, screens, 'The lines on the right (Rail in src/pages/index.astro) must name every screen of the home page, in order');
+
 assert.deepEqual(failures, [], failures.join('\n'));
 console.log(`Static checks passed: ${pages.length} pages, ${linkCount} local links/assets, correct repository base, one h1 per page.`);

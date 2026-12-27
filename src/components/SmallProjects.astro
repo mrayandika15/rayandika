@@ -1,0 +1,22 @@
+---
+// The three personal projects as picture cards on the Work page.
+import KoreaDots from './KoreaDots.astro';
+import { small } from '../content/projects';
+const base = import.meta.env.BASE_URL.replace(/\/$/, ''), images = `${base}/images`;
+const pictures: Record<string, { src: string; width: number; height: number }> = {
+  'harness-agent-canvas': { src: `${images}/harness-agent-canvas/01-flow.webp`, width: 1600, height: 1000 },
+  'a-little-less-to-do': { src: `${images}/a-little-less-to-do/02-new-task.webp`, width: 1600, height: 1000 },
+};
+---
+<ul class="small">{small.map(item => <li><a href={`${base}/work/${item.slug}/`}>
+  <div class="look">{pictures[item.slug] ? <img {...pictures[item.slug]} alt="" loading="lazy" decoding="async" /> : <div class="map" aria-hidden="true"><KoreaDots part="seoul" /></div>}</div>
+  <h3>{item.name}</h3><p class="soft">{item.description}</p>
+</a></li>)}</ul>
+
+<style>
+  .small { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 2vw, 34px); margin-top: clamp(32px, 4vw, 72px); } .small a { display: block; text-decoration: none; }
+  .look { aspect-ratio: 8 / 5; overflow: clip; border-radius: clamp(20px, 1.8vw, 32px); background: #0a0f0d; } .look > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: scale .9s var(--out); } .small a:hover .look > * { scale: 1.035; }
+  .map { display: grid; place-items: center; overflow: clip; } .map > :global(svg) { width: 118% !important; } .map :global(path) { stroke: #1fc77e; }
+  h3 { margin: .8em 0 .3em; } .small a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; } .small p { max-width: 26em; }
+  @media (max-width: 760px) { .small { grid-template-columns: 1fr; gap: 40px; } }
+</style>

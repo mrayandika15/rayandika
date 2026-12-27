@@ -1,0 +1,18 @@
+---
+// One full screen with a project's 3D object. The still picture is always there; src/3d/show.js puts the live one on top.
+// Between pages the object of a project moves along to its case study. The badges have no page of their own, so they fade with the rest.
+import Still from './Still.astro';
+import { scenes } from '../content/scenes';
+import type { SceneName } from '../content/projects';
+/** `opening` is the top of a case study. */
+interface Props { scene: SceneName; id?: string; ground: string; opening?: boolean }
+const { scene, id, ground, opening } = Astro.props;
+---
+<section id={id} class:list={[scene, ground, { open: opening }]} data-ground={ground} data-s={scene} data-rest={scenes[scene].rest}>
+  <div class="stage">
+    <slot name="top" />
+    <div class="pic" style={opening || (id && scene !== 'badges') ? `view-transition-name:scene-${scene}` : undefined}><Still scene={scene} alt={scenes[scene].alt} eager={opening} /></div>
+    <slot />
+    {scene === 'docs' && <div class="tags" aria-hidden="true"><span data-t="number"><b>Number</b>from the register</span><span data-t="letter"><b>Company details</b>from the profile</span><span data-t="prices"><b>Prices</b>from the price list.<br />Not listed? It asks.</span></div>}
+  </div>
+</section>

@@ -1,0 +1,8 @@
+---
+import { profile } from '../content/profile';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<footer class="about-site" data-ground="dark">
+  <p>© {new Date().getFullYear()} {profile.name}, {profile.location}</p>
+  <nav aria-label="Footer"><a href={`${base}/work/`}>Work</a><a href={`${base}/about/`}>About</a><a href={`${base}/contact/`}>Contact</a>{[['LinkedIn', profile.linkedin], ['Upwork', profile.upwork], ['GitHub', profile.github]].map(([name, url]) => <a href={url} target="_blank" rel="noopener noreferrer">{name}<span class="sr"> (opens in a new tab)</span></a>)}</nav>
+</footer>

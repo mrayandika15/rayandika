@@ -1,0 +1,29 @@
+---
+import SmallStudy from '../../components/SmallStudy.astro';
+import Shot from '../../components/Shot.astro';
+import { small } from '../../content/projects';
+const project = small.find(item => item.slug === 'harness-agent-canvas')!, dir = project.slug;
+const steps = [
+  { title: 'Draw the steps', text: 'Each agent is a chain on a canvas. The first step sets who it is, the next ones what it does.' },
+  { title: 'Write what each step does', text: 'Every step is a markdown file, opened and edited in a panel.' },
+  { title: 'Talk to it', text: 'The chat runs through Claude Code or Codex on your own computer.' },
+  { title: 'Let it report', text: 'An agent can send its alerts and notes to Discord or Telegram.' },
+];
+---
+<SmallStudy project={project} look="dark" tint="#ff8a4c" ink="#220a00" facts={[['Type', 'Personal project'], ['Focus', 'Agent tooling, interface'], ['Runs', 'On your own computer']]}
+  state={['An AI agent is a chain of instructions, usually hidden in code.', 'This canvas draws the chain, so you can read it, change a step and talk to it, all in one place.']}>
+  <Shot slot="top" dir={dir} tilt eager shot={{ file: '01-flow.webp', full: '01-flow-full.webp', width: 1600, height: 1000,
+    alt: 'Harness Agent Canvas in dark mode: two agents on the left, map-scrappers and video-generation, and on the canvas the five steps of the second one joined by dotted lines, with a prompt box below.',
+    caption: 'The canvas with the agent “video-generation”: from reading what is new in a product to a finished video.' }} />
+  <section class="wrap ch">
+    <h2><span>Draw it, write it,</span> talk to it.</h2>
+    <ol class="line">{steps.map(step => <li><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+    <div class="panel"><Shot dir={dir} tilt shot={{ file: '02-step.webp', full: '02-inspector-full.webp', width: 1500, height: 1106,
+      alt: 'The panel of the step “Plan Remotion Ad”: the step before it and the step after it as cards, its sources on the left and its instructions as formatted text on the right.',
+      caption: 'One step, opened: what comes before, what comes after, its sources and its instructions.' }} /></div>
+    <div class="stagger">
+      <Shot dir={dir} tilt shot={{ file: '04-chat.webp', full: '04-chat-full.webp', width: 1600, height: 1000, alt: 'The chat of the same agent: a card saying that it is ready and that replies come from a local command line tool, and the message box.', caption: 'The chat of the same agent.' }} />
+      <Shot dir={dir} tilt shot={{ file: '03-channels.webp', full: '03-channels-full.webp', width: 1600, height: 1000, alt: 'The settings of the same agent: cards for Discord and Telegram with fields for the address, the channel and what to send, both not connected yet.', caption: 'Its notification channels, Discord and Telegram.' }} />
+    </div>
+  </section>
+</SmallStudy>

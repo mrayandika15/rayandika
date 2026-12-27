@@ -1,0 +1,42 @@
+---
+// The frame every case study shares: the project's object fills the opening, the story slides over it, the next case follows.
+import '../styles/case.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Scene from './Scene.astro';
+import Tile from './Tile.astro';
+import Closing from './Closing.astro';
+import Footer from './Footer.astro';
+import { studies, next, type Study } from '../content/projects';
+/** `state` is the situation in two parts, the second one quieter. */
+interface Props { project: Study; state: [string, string]; facts: { term: string; text: string; links?: { label: string; href: string }[] }[]; ogAlt: string; stack: string[]; role: string }
+const { project, state, facts, ogAlt, stack, role } = Astro.props, { study } = project;
+const look = study.ground === 'light' ? 'light' : 'dark';
+---
+<BaseLayout title={`${project.name} case study`} description={project.description} active="work" ground={study.ground} ogImage={{ src: `images/og/${project.slug}.jpg`, alt: ogAlt }}>
+  <article class={study.ground} style="background:var(--bg)">
+    <Scene scene={study.scene} ground={study.ground} opening>
+      {study.ground === 'split'
+        ? <div class="two" slot="top">
+            <div><div><p class="label"><b>ZELKA Labs</b> Client, game studio</p><h1><span class="sr">Landing pages for ZELKA Labs and YVYLORA. </span>{study.problem}</h1></div><div class="glass l num"><strong>{study.value}</strong><p>{study.proof}</p></div></div>
+            <div><div><p class="label"><b>YVYLORA</b> Client, hair care</p><p class="h">{study.solution}</p></div><div class="glass k card"><p>A brand page that explains, proves, then sends buyers to the official stores.</p></div></div>
+          </div>
+        : <div slot="top"><p class="label"><b>{project.name}</b> {project.label}</p><h1><span>{study.problem}</span> {study.solution}</h1><slot name="choice" /></div>}
+      {study.ground !== 'split' && <div class="foot"><div class="glass card"><p>{project.idea}</p></div>{study.value && <div class="glass num"><strong>{study.value}</strong><p>{study.proof}</p></div>}</div>}
+      {study.value && <div class:list={['glass tap', { k: study.ground === 'split' }]}><strong>{study.value}</strong><p>{study.proof}</p></div>}
+    </Scene>
+    <div class:list={['sheet over case', look]} data-ground={look} style={`--tint:${study.tint};--tint-ink:${study.ink}`}>
+      <div class:list={['wrap intro', { beside: Astro.slots.has('beside') }]}>
+        <div>
+          <p class="state">{state[0]} <span>{state[1]}</span></p>
+          {study.ground !== 'split' && <p class="on-phone soft">{project.idea}</p>}
+        </div>
+        <slot name="beside" />
+        <dl class="facts">{facts.map(fact => <div><dt>{fact.term}</dt><dd>{fact.text}{fact.links?.map((link, i) => <>{i > 0 && ', '}<a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<span class="sr"> (opens in a new tab)</span></a></>)}</dd></div>)}</dl>
+      </div>
+      <slot />
+      <section class="wrap ch made"><h2>Built with</h2><div><p class="big">{role}</p><ul class="chips">{stack.map(item => <li>{item}</li>)}</ul></div></section>
+    </div>
+  </article>
+  <div class:list={['nextcase', { dark: look === 'dark' }]} data-ground={look}><Tile project={next(studies, project.slug)} wide lead="Next case" /></div>
+  <Closing><Footer /></Closing>
+</BaseLayout>

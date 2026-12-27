@@ -1,148 +1,122 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import {projects, nextProject} from '../../content/projects';
-const project = projects.find(item => item.slug === 'opencraft-docs')!;
-const next = nextProject(project.slug);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const img = (name: string) => `${base}/images/opencraft-docs/${name}`;
-const logo = project.logo!;
-
-interface Shot { file: string; full?: string; width: number; height: number; alt: string; caption: string; narrow?: boolean; }
-const parts: {title: string; note: string; paragraphs: string[]; sources?: string[]; shots: Shot[]}[] = [
-  {
-    note: 'part one: ask in chat',
-    title: 'Ask in chat with a skill.',
-    paragraphs: [
-      'An internal chat (Claude on OpenCraft’s own server) with team skills. Type /opencraft-document, describe the client and the services, and the agent takes it from there.',
-      'Skills are edited on a Skills page and reach the agent within 30 seconds.',
-    ],
-    shots: [
-      { file: '01-chat-skill.webp', full: '01-chat-skill-full.webp', width: 1600, height: 1000,
-        alt: 'OpenCraft’s internal chat: a new chat titled “Mulai dari mana?” with the “Dokumen OpenCraft” skill picked and the prompt “Tulis permintaan untuk Dokumen OpenCraft…”.',
-        caption: 'The chat with the “Dokumen OpenCraft” skill picked. “Mulai dari mana?” = where do we start?; the box asks for the document request.' },
-      { file: '02-skill.webp', full: '02-skill-full.webp', width: 1600, height: 1000,
-        alt: 'The Skills page: one skill, Dokumen OpenCraft, /opencraft-document, described as making or revising OpenCraft business documents: SPH, MoU and presentation decks, switched on.',
-        caption: 'The Skills page: /opencraft-document makes or revises OpenCraft’s SPH (price offer), MoU and deck. Type /name in chat to use a skill.' },
-    ],
-  },
-  {
-    note: 'part two: the RAG part',
-    title: 'Retrieval before writing.',
-    paragraphs: [
-      'Before writing a word, the agent retrieves OpenCraft’s own sources:',
-    ],
-    sources: [
-      'The authoritative price list (exact SKU and price).',
-      'The company profile and brand guidelines.',
-      'The document-number register (next free number).',
-      'The right template and samples.',
-    ],
-    shots: [],
-  },
-  {
-    note: 'part three: filed automatically',
-    title: 'A real document, filed automatically.',
-    paragraphs: [
-      'It renders a branded PDF (react-pdf) and records the number, and a worker uploads it to Google Drive into the SPH / MoU / Deck folder.',
-      'The Document page is a two-way synced Drive view where the team previews and downloads it.',
-    ],
-    shots: [
-      { file: '03-drive-sph.webp', full: '03-drive-sph-full.webp', width: 1600, height: 1000,
-        alt: 'The Document page in the SPH folder: three generated price-offer PDFs dated 23 Nov 2026, marked “Tersinkron dengan Google Drive · baru saja”, with buttons to sync now and open in Google Drive.',
-        caption: 'The Document page, SPH folder: three generated SPH PDFs, synced with Google Drive (“Tersinkron dengan Google Drive” = synced with Google Drive, “Penawaran Harga” = price offer).' },
-    ],
-  },
+import CaseStudy from '../../components/CaseStudy.astro';
+import Shot from '../../components/Shot.astro';
+import Icon from '../../components/Icon.astro';
+import { study } from '../../content/projects';
+const project = study('opencraft-docs'), dir = 'opencraft-docs';
+const facts = [
+  { term: 'Type', text: 'Internal tool' },
+  { term: 'Company', text: 'OpenCraft, my own' },
+  { term: 'Focus', text: 'RAG, document automation' },
+  { term: 'My role', text: 'Designed and built end to end' },
 ];
-
-const problems = [
-  { title: 'Copy-paste from old documents.', text: 'Each SPH started from the last one, so old prices, old client names and old wording leaked through.', color: 'butter' },
-  { title: 'Prices drifted.', text: 'The price for the same service could differ between two offers, because nobody checked a single source.', color: 'mint' },
-  { title: 'Numbering broke.', text: 'Document numbers (001/SPH-OC/2026) were typed by hand, so they got skipped or duplicated.', color: 'blush' },
-  { title: 'Files scattered.', text: 'Finished PDFs lived in downloads folders and chats instead of one place the team could find.', color: 'lavender' },
+const sources = [
+  { icon: 'tag', name: 'Price list', text: 'The exact item and its price' },
+  { icon: 'id', name: 'Company profile', text: 'Details and brand guidelines' },
+  { icon: 'hash', name: 'Number register', text: 'The next free number' },
+  { icon: 'file', name: 'Templates', text: 'The right one, with samples' },
+] as const;
+const rules = [
+  ['invent a price.', 'If an item isn’t in the price list, it asks.'],
+  ['invent a document number.', 'The register gives the next free one.'],
+  ['hardcode company details.', 'They come from the company profile.'],
 ];
-
-const stats = [
-  { value: '1', label: 'chat message to a numbered, branded 3-page PDF', detail: 'filed in the team’s Google Drive', color: 'butter' },
-  { value: '3', label: 'SPHs generated so far', detail: 'AI workflow & knowledge base, POS app, receipt & invoice system · all filed and numbered in sequence', color: 'mint' },
-  { value: '3 types', label: 'SPH, MoU and pitch deck, handled by the same agent', detail: 'decks get a draft → approve → polish step before paying for AI images', color: 'lavender' },
+const steps = [
+  { title: 'It draws the PDF', text: 'In OpenCraft’s own brand, from the right template.' },
+  { title: 'It records the number', text: 'So the next document gets the next one.' },
+  { title: 'A worker files it', text: 'Uploaded to Google Drive, in the SPH, MoU or Deck folder.' },
+  { title: 'The team opens it', text: 'The Document page is a two-way synced view of that Drive, to preview and download.' },
 ];
-const stack = ['Next.js 15', 'React 19', 'TypeScript', 'MUI', 'Supabase (Postgres, Auth, Realtime)', 'Claude Code on a self-hosted worker', 'Google Drive API', 'react-pdf', 'Bun', 'Python'];
 ---
-<BaseLayout title={project.name} description={project.description} active="work" ogImage={{ src: 'images/og/opencraft-docs.jpg', width: 1200, height: 630, alt: 'Page 1 of a price offer (SPH) written by the OpenCraft document agent, prices blurred.' }}>
-  <article class="case-study opencraft-case section-pad">
-    <a class="ink-link back-link" href={`${base}/work/`}>← Back to selected work</a>
-    <header class="case-header enter">
-      <div>
-        <span class="mono case-client"><img class="client-mark" src={`${base}/${logo.src}`} alt="" width={logo.width} height={logo.height} />✦ File {project.number} / {project.category}</span>
-        <h1 class="hook-title case-hook"><span class="hook-line hook-problem"><span class="hook-label mono">Problem</span>{project.short!.problem}</span><span class="hook-line hook-solution"><span class="hook-label mono">Solution</span>{project.short!.line}</span></h1>
-        <p>{project.description}</p>
-        <div class="case-tags">{project.tags.map(tag => <span class="torn butter mono">{tag}</span>)}</div>
+<CaseStudy project={project} facts={facts}
+  state={['OpenCraft sends a price quote and an MoU to every new client.', 'Done by hand, each one started from the last one, and its mistakes came along.']}
+  ogAlt="OpenCraft: one chat message writes the quote. A finished price quote taken apart in front of the files it was written from."
+  stack={['Next.js 15', 'React 19', 'TypeScript', 'MUI', 'Supabase (Postgres, Auth, Realtime)', 'Claude Code on a self-hosted worker', 'Google Drive API', 'react-pdf', 'Bun', 'Python']} role="Designed and built end to end for my own company, OpenCraft.">
+
+  <section class="wrap ch">
+    <h2><span>Every quote rebuilt by hand.</span> Four things went wrong.</h2>
+    <ul class="quad">
+      <li class="cell"><div class="split">
+        <div class="draw copies" aria-hidden="true"><div class="bit"></div><div class="bit"></div><div class="bit"><b>New quote</b><s>Old price</s><s>Old client name</s><s>Old wording</s></div></div>
+        <div class="words"><h3>Copy-paste from old documents.</h3><p>Each quote started from the last one, so old prices, old client names and old wording leaked through.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw drift" aria-hidden="true"><div class="bit"><b>Offer one</b>Same service<i></i></div><div class="bit"><b>Offer two</b>Same service<i></i></div></div>
+        <div class="words"><h3>Prices drifted.</h3><p>The price for the same service could differ between two offers, because nobody checked a single source.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw count" aria-hidden="true"><div><p>001</p><p>002</p><p class="bad">002 <span>twice</span></p><p class="none">003 <span>skipped</span></p><p>004</p></div></div>
+        <div class="words"><h3>Numbering broke.</h3><p>Document numbers (001/SPH-OC/2026) were typed by hand, so they got skipped or duplicated.</p></div>
+      </div></li>
+      <li class="cell"><div class="split">
+        <div class="draw lost" aria-hidden="true">{['Downloads', 'Chat', 'Downloads'].map(place => <p class="bit"><Icon name="file" /><b>Quote.pdf</b><span>{place}</span></p>)}</div>
+        <div class="words"><h3>Files scattered.</h3><p>Finished PDFs lived in downloads folders and chats instead of one place the team could find.</p></div>
+      </div></li>
+    </ul>
+  </section>
+
+  <section class="wrap ch">
+    <div class="row2"><h2>One message in. One quote out.</h2><p class="text soft">An internal chat (Claude on OpenCraft’s own server) with team skills. Type /opencraft-document, describe the client and the services, and the agent takes it from there.</p></div>
+    <div class="panel write">
+      <div class="how">
+        <div><h3>You ask</h3><Shot dir={dir} shot={{ file: '01-composer.webp', full: '01-chat-skill-full.webp', width: 1390, height: 570,
+          alt: 'OpenCraft’s internal chat: “Mulai dari mana?” with the “Dokumen OpenCraft” skill picked and the prompt “Tulis permintaan untuk Dokumen OpenCraft…”.',
+          caption: '“Mulai dari mana?” = where do we start? The skill is picked, the box asks for the request.' }} /></div>
+        <div><h3>It reads</h3><ul class="sources">{sources.map(item => <li><Icon name={item.icon} /><p><b>{item.name}</b>{item.text}</p></li>)}</ul></div>
+        <div><h3>It writes</h3><p>Quote 001/SPH-OC/2026, exactly as the agent wrote it, every line priced from the price list. Prices, names and contact details are covered here.</p></div>
       </div>
-      <dl class="case-facts">
-        <div class="torn lavender"><dt>Type</dt><dd>Internal tool</dd></div>
-        <div class="torn butter"><dt>Company</dt><dd>OpenCraft</dd></div>
-        <div class="torn mint"><dt>Focus</dt><dd>RAG · document automation</dd></div>
-        <div class="torn blush"><dt>Role</dt><dd>Designed and built end to end</dd></div>
-      </dl>
-    </header>
-
-    <figure class="case-hero sph-hero reveal">
-      <div class="sph-pages">
-        <a href={img('04-sph-page1-full.webp')} target="_blank" rel="noopener"><img src={img('04-sph-page1.webp')} width="1076" height="1520" alt="Page 1 of the generated price offer: dated Bandung, 30 Mei 2026, No 001/SPH-OC/2026, Hal: Penawaran Harga Jasa AI Workflow Automation & Knowledge Base, a short letter introducing OpenCraft, and the Basic price table (AI Workflow Automation, AI Integration into Existing Systems, Total) with prices blurred." /><span class="sr-only"> (open full-size image)</span></a>
-        <a href={img('05-sph-page2-full.webp')} target="_blank" rel="noopener"><img src={img('05-sph-page2.webp')} width="1076" height="1520" alt="Page 2 of the generated price offer: the Standard and Premium price tables (AI Workflow Automation, RAG / Knowledge Base Implementation, AI Agent Development) and an optional add-on table (AI Observability & Monitoring Setup, AI Training Workshop for Team), with prices blurred." /><span class="sr-only"> (open full-size image)</span></a>
+      <div class="papers">
+        <Shot dir={dir} shot={{ file: '05-sph-page2.webp', full: '05-sph-page2-full.webp', width: 1076, height: 1520,
+          alt: 'Page 2 of the generated price quote: the Standard and Premium price tables (AI Workflow Automation, RAG / Knowledge Base Implementation, AI Agent Development) and an optional add-on table (AI Observability & Monitoring Setup, AI Training Workshop for Team), with prices covered.' }} />
+        <Shot dir={dir} shot={{ file: '04-sph-page1.webp', full: '04-sph-page1-full.webp', width: 1076, height: 1523,
+          alt: 'Page 1 of the generated price quote: dated Bandung, 30 Mei 2026, No 001/SPH-OC/2026, Hal: Penawaran Harga Jasa AI Workflow Automation & Knowledge Base, a short letter introducing OpenCraft, and the Basic price table (AI Workflow Automation, AI Integration into Existing Systems, Total) with prices covered.' }} />
+        <ul class="notes" aria-hidden="true"><li style="--x:37%;--y:19.4%">Number, from the register</li><li style="--x:54%;--y:42.3%">Details, from the profile</li><li style="--x:87%;--y:65.2%">Price, from the list</li></ul>
       </div>
-      <figcaption>The result first: pages 1 and 2 of SPH 001/SPH-OC/2026, “AI Workflow Automation & Knowledge Base”, as the agent wrote it. Prices, the client name and the footer contact details are blurred.</figcaption>
-    </figure>
-
-    <div class="case-story opencraft-story">
-      <section class="story-text reveal">
-        <span class="hand">the problem</span>
-        <h2>Every quote rebuilt<br />by hand.</h2>
-        <p>OpenCraft sends price offers (SPH, “Surat Pengajuan Harga”) and MoUs to every new client. Done by hand:</p>
-        <ul class="problem-list">
-          {problems.map((item, i) => <li><span class:list={['torn', item.color]}>0{i + 1}</span><p><strong>{item.title}</strong> {item.text}</p></li>)}
-        </ul>
-      </section>
-
-      <span class="hand story-divider reveal">what I built ↓</span>
-
-      {parts.map((part, i) => (
-        <section class="story-part">
-          <div class="story-text reveal">
-            <span class="hand">{part.note}</span>
-            <h2><span class="part-number display">0{i + 1}</span> {part.title}</h2>
-            {part.paragraphs.map(text => <p>{text}</p>)}
-            {part.sources && <ul class="source-list">{part.sources.map((source, j) => <li><span class:list={['torn', ['butter', 'mint', 'lavender', 'blush'][j % 4]]} aria-hidden="true">✦</span><p>{source}</p></li>)}</ul>}
-            {part.sources && <p><strong>Hard rules:</strong> never invent a price (if an item isn’t in the price list, it asks), never invent a document number, never hardcode company info.</p>}
-          </div>
-          {part.shots.length > 0 && <div class="shot-row">
-            {part.shots.map(shot => (
-              <figure class:list={['case-shot', 'reveal', { 'case-shot-narrow': shot.narrow }]}>
-                <a href={img(shot.full ?? shot.file)} target="_blank" rel="noopener"><img src={img(shot.file)} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" /><span class="sr-only"> (open full-size image)</span></a>
-                <figcaption>{shot.caption}</figcaption>
-              </figure>
-            ))}
-          </div>}
-        </section>
-      ))}
-
-      <section class="story-results reveal" aria-labelledby="results-title">
-        <span class="hand">the result</span>
-        <h2 id="results-title">From one chat message to a filed PDF.</h2>
-        <ul class="stat-grid">
-          {stats.map(stat => <li class:list={['stat-note', stat.color]}><span class="stat-value display">{stat.value}</span><span class="stat-label">{stat.label}</span><span class="stat-detail mono">{stat.detail}</span></li>)}
-        </ul>
-        <p class="results-note">Example output: SPH 001/SPH-OC/2026, “AI Workflow Automation &amp; Knowledge Base”: 3 solution tiers (Basic, Standard, Premium) plus add-ons and a maintenance retainer, every line priced from the price list.</p>
-      </section>
-
-      <section class="story-text reveal">
-        <span class="hand">built with</span>
-        <div class="case-tags stack-tags">{stack.map((tool, i) => <span class:list={['torn', ['butter', 'mint', 'lavender', 'blush'][i % 4]]}>{tool}</span>)}</div>
-        <span class="hand role-note">my role</span>
-        <p>Designed and built end to end for my own company, OpenCraft.</p>
-      </section>
     </div>
+  </section>
 
-    <a class="next-project" href={`${base}/work/${next.slug}/`}><span class="hand">next file →</span><span class="display">{next.name}</span><span aria-hidden="true">↗</span></a>
-  </article>
-</BaseLayout>
+  <section class="wrap ch">
+    <h2>It reads before it writes.</h2>
+    <ul class="rules">{rules.map(([rule, why]) => <li><p class="huge"><span>Never</span> {rule}</p><p class="soft">{why}</p></li>)}</ul>
+  </section>
+
+  <section class="wrap ch">
+    <h2>A real document, filed by itself</h2>
+    <ol class="line">{steps.map(step => <li><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+    <Shot dir={dir} tilt shot={{ file: '03-drive-list.webp', full: '03-drive-sph-full.webp', width: 1480, height: 720,
+      alt: 'The Document page in the SPH folder: three generated price-quote PDFs dated 23 Nov 2026, marked “Tersinkron dengan Google Drive · baru saja”, with buttons to sync now and open in Google Drive.',
+      caption: 'The Document page, SPH folder: three generated PDFs. “Tersinkron dengan Google Drive” = synced with Google Drive, “Penawaran Harga” = price quote.' }} />
+    <div class="panel split-panel">
+      <div><strong class="fig">30 s</strong><p class="big">is how long a change to a skill takes to reach the agent. The team edits skills on a page, not in code.</p></div>
+      <Shot dir={dir} shot={{ file: '02-skill-row.webp', full: '02-skill-full.webp', width: 1600, height: 363,
+        alt: 'The Skills page: one skill, Dokumen OpenCraft, /opencraft-document, described as making or revising OpenCraft business documents: SPH, MoU and presentation decks, switched on.',
+        caption: 'The Skills page: /opencraft-document makes or revises OpenCraft’s SPH (price quote), MoU and deck. Type /name in chat to use a skill.' }} />
+    </div>
+  </section>
+
+  <section class="wrap ch">
+    <h2>From one chat message to a filed PDF</h2>
+    <ul class="bento">
+      <li class="w7 hot"><strong class="fig">1 message</strong><p><b>to a numbered, branded 3-page PDF</b><span>filed in the team’s Google Drive</span></p></li>
+      <li class="w5"><strong class="fig">3 types</strong><p><b>quote, MoU and pitch deck, one agent</b><span>decks get a draft, approve and polish step before paying for AI images</span></p></li>
+      <li class="w5"><strong class="fig">3 quotes</strong><p><b>generated so far</b><span>AI workflow and knowledge base, POS app, receipt and invoice system; all filed and numbered in sequence</span></p></li>
+      <li class="w7"><strong class="fig">3 packages</strong><p><b>Basic, Standard and Premium in one quote</b><span>001/SPH-OC/2026, plus add-ons and a maintenance retainer</span></p></li>
+    </ul>
+  </section>
+</CaseStudy>
+
+<style>
+  .copies .bit { width: 12.4em; height: 13.6em; left: 26%; top: 24%; rotate: -7deg; border-radius: .4em; background: #e4e9f6; } .copies .bit:nth-child(2) { rotate: -2deg; left: 29%; top: 20%; background: #f1f4fb; } .copies .bit:nth-child(3) { rotate: 3deg; left: 32%; top: 16%; display: grid; align-content: start; gap: .55em; padding: 1.3em 1.4em; background: #fff; } .copies b { font-size: 1.25em; } .copies s { color: #8a4a4a; text-decoration-color: #d3372c; text-decoration-thickness: .13em; }
+  .drift .bit { width: 11em; left: 9%; top: 15%; rotate: -3deg; padding: 1.1em 1.2em; border-radius: .5em; } .drift .bit:nth-child(2) { left: 42%; top: 45%; rotate: 2.5deg; } .drift b { display: block; font-size: 1.15em; } .drift i { display: block; height: 1.4em; width: 4.2em; background: #0c0d12; margin-top: .8em; } .drift .bit:nth-child(2) i { width: 7.4em; }
+  .count > div { inset: 11% 24%; display: grid; grid-auto-rows: 1fr; gap: .35em; } .count p { display: flex; align-items: center; justify-content: space-between; padding: 0 1em; border-radius: .6em; background: #fff; color: #151214; font-weight: 700; box-shadow: 0 .4em 1.2em rgb(20 40 100 / .12); } .count span { font-weight: 600; font-size: .86em; } .count .bad { background: #c9281e; color: #fff; } .count .none { background: none; box-shadow: inset 0 0 0 .12em #9aa7c6; color: #4d587a; }
+  .lost .bit { display: flex; align-items: center; gap: .6em; width: 15.5em; left: 6%; top: 14%; rotate: -8deg; } .lost .bit:nth-child(2) { left: 25%; top: 41%; rotate: 5deg; } .lost .bit:nth-child(3) { left: 11%; top: 67%; rotate: -2deg; } .lost span { margin-left: auto; color: #5c6680; } .lost :global(.icon) { color: #c9281e; }
+  .write { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 4.6vw, 96px); } .how { display: grid; align-content: start; gap: clamp(28px, 3vw, 56px); } .how h3 { margin-bottom: .6em; } .how p { max-width: 30em; }
+  .sources { display: grid; gap: 8px; } .sources li { display: flex; gap: 1em; align-items: center; padding: .72em 1.1em; border-radius: 16px; background: rgb(6 20 70 / .36); } .sources b { display: block; } .sources p { font-size: .92em; line-height: 1.35; }
+  .papers { position: relative; padding-top: 2%; margin-bottom: calc(clamp(20px, 3.4vw, 64px) * -1 - 9%); } .papers :global(.shot) { width: 82%; } .papers :global(.shot:first-child) { position: absolute; left: 19%; top: 4%; rotate: 5deg; transform-origin: 50% 0; } .papers :global(.shot:nth-child(2)) { position: relative; } .papers :global(.shot a) { border-radius: 4px; box-shadow: 0 24px 70px rgb(4 16 60 / .45); }
+  .notes { position: absolute; inset: 2% auto auto 0; width: 82%; aspect-ratio: 1076 / 1523; pointer-events: none; } .notes li { position: absolute; left: var(--x); top: var(--y); translate: 0 -50%; display: flex; align-items: center; white-space: nowrap; font-weight: 650; font-size: clamp(13px, 1.1vw, 20px); } .notes li { background: #0a1c57; color: #fff; padding: .5em 1em; border-radius: 99px; margin-left: 2.4em; } .notes li::before { content: ''; position: absolute; right: 100%; width: 2em; height: 2px; background: #0a1c57; } .notes li::after { content: ''; position: absolute; right: calc(100% + 1.7em); width: 9px; height: 9px; border-radius: 50%; background: #0a1c57; }
+  .rules li { display: grid; grid-template-columns: 9fr 3fr; gap: 10px clamp(20px, 4vw, 80px); align-items: end; padding-block: clamp(20px, 2.5vw, 46px); border-top: 1px solid var(--line); } .rules li:last-child { border-bottom: 1px solid var(--line); } .huge { font-size: clamp(31px, 4.5vw, 88px); font-weight: 700; letter-spacing: -.05em; line-height: 1.02; } .huge span { color: #2f62e6; }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) { .write, .rules li { grid-template-columns: 1fr; } .papers :global(.shot), .notes { width: 84%; } .papers :global(.shot:first-child) { left: 17%; } }
+  /* On a phone a label beside its point would run off the panel, so it stands above it. */
+  @media (max-width: 560px) { .notes li { margin: 0; padding: .4em .9em; translate: -50% calc(-100% - 1.5em); } .notes li::before { right: auto; left: calc(50% - 1px); top: 100%; width: 2px; height: 1.5em; } .notes li::after { right: auto; left: calc(50% - 4.5px); top: calc(100% + 1.2em); } }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .papers > * { animation: up both linear; animation-timeline: view(); animation-range: entry 0% cover 34%; } .papers > :first-child { --from: 220px; } .papers > :nth-child(2) { --from: 90px; } .papers > .notes { --from: 90px; } @keyframes up { from { transform: translateY(var(--from)); } } } }
+</style>

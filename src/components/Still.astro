@@ -1,0 +1,15 @@
+---
+// The finished picture of one 3D object. Three framings: beside the text, beside the text on squarer screens, and centred for phones and small tiles.
+import type { SceneName } from '../content/projects';
+interface Props { scene: SceneName; alt: string; eager?: boolean; only?: 'box' | 'phone' }
+const { scene, alt, eager = false, only } = Astro.props;
+const src = (kind: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/images/3d/${scene}-${kind}.webp`;
+const load = eager ? { loading: 'eager', fetchpriority: 'high' } as const : { loading: 'lazy' } as const;
+---
+{only
+  ? <picture>{only === 'box' && <source media="(max-width:760px),(max-aspect-ratio:6/5)" srcset={src('phone')} />}<img src={src(only)} width="1440" height="1200" alt={alt} decoding="async" {...load} /></picture>
+  : <picture>
+      <source media="(max-width:760px),(max-aspect-ratio:6/5)" srcset={src('phone')} width="1440" height={scene === 'badges' ? 2040 : 1200} />
+      <source media="(max-aspect-ratio:159/100)" srcset={src('box')} width="1440" height="1200" />
+      <img src={src('wide-1760')} srcset={`${src('wide-1760')} 1760w, ${src('wide-2860')} 2860w`} sizes="220vh" width="2860" height="1300" alt={alt} decoding="async" {...load} />
+    </picture>}

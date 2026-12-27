@@ -1,0 +1,12 @@
+---
+// The 3D portrait, as a still picture with a clear background. src/3d/show.js puts the live model on top and moves it between screens.
+import { profile } from '../content/profile';
+interface Props { pose: 'home' | 'about' | 'contact' | 'back'; eager?: boolean }
+const { pose, eager = false } = Astro.props;
+const yaw = { home: 18, about: -38, contact: 0, back: 180 }[pose];
+const src = (w: number) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/images/3d/face-${pose}-${w}.webp`;
+const load = eager ? { loading: 'eager', fetchpriority: 'high' } as const : { loading: 'lazy' } as const;
+---
+<div class="face" data-face data-yaw={yaw} style={eager ? 'view-transition-name:face' : undefined}>
+  <img src={src(870)} srcset={`${src(870)} 870w, ${src(1740)} 1740w`} sizes="(max-width:760px) 84vh, 116vh" width="1740" height="1500" decoding="async" {...load} alt={pose === 'back' ? `The 3D portrait of ${profile.name}, seen from behind.` : `3D portrait of ${profile.name}: curly black hair, square black glasses, a light moustache and a dark jacket.`} />
+</div>

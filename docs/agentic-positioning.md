@@ -1,5 +1,7 @@
 # Agentic engineering positioning
 
+> History: the current positioning is in [PRODUCT.md](../PRODUCT.md).
+
 Implemented September 28, 2026 using the user's professional summary and experience.
 
 - Updated the home headline and metadata to prioritize AI agent engineering, multi-agent systems, and workflow automation.

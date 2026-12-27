@@ -1,182 +1,122 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import {projects, nextProject} from '../../content/projects';
-const project = projects.find(item => item.slug === 'landing-pages')!;
-const next = nextProject(project.slug);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const img = (name: string) => `${base}/images/landing-pages/${name}`;
-const zelkaLogo = project.logo!;
-const yvyloraLogo = project.logo2!;
-
-interface Shot { file: string; full: string; width: number; height: number; alt: string; caption: string; }
-
-const zelkaDid = [
-  'Every page tells Google what the studio is in its title and description (“An indie mobile & PC game studio from Indonesia”) and names the games.',
-  'The technical basics Google needs: a sitemap, robots.txt, canonical URLs, real headings and alt text on all 11 images.',
-  'A news and devlog section, so Google always has new pages to find, with links straight to Google Play and itch.io.',
+import CaseStudy from '../../components/CaseStudy.astro';
+import Shot from '../../components/Shot.astro';
+import Icon from '../../components/Icon.astro';
+import { study } from '../../content/projects';
+const project = study('landing-pages'), dir = 'landing-pages', images = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/images/${dir}`;
+const zelka = { label: 'zelkalabs.id', href: 'https://zelkalabs.id' }, yvylora = { label: 'yvylora.com', href: 'https://yvylora.com' };
+const facts = [
+  { term: 'Type', text: 'Client work, two brands' },
+  { term: 'Live sites', text: '', links: [zelka, yvylora] },
+  { term: 'Focus', text: 'SEO, design, speed' },
+  { term: 'My role', text: 'Designed and built both' },
 ];
-
-const yvyloraDid = [
-  'A luxury look: a big serif headline, a soft pink palette and the product on a pedestal in an animated hero.',
-  'A page that sells in order: what it is, proof (BPOM, Halal, ISO 22716), reviews (5.0 on Shopee and Tokopedia), product and price, 8 key ingredients, FAQ, then buy.',
-  'Built for search too: product, price, rating and FAQ structured data, a share image and a sitemap.',
+const order = [
+  ['What it is', 'One cream, three jobs'], ['Proof', 'BPOM, Halal, ISO 22716'], ['Reviews', '5.0 on Shopee and Tokopedia'], ['The product', 'With its price'],
+  ['What’s in it', '8 key ingredients'], ['Questions', 'A short FAQ'], ['Buy', 'In the official stores'],
 ];
-
-const stats = [
-  { value: '328', label: 'impressions', detail: 'times ZELKA Labs showed up on Google', color: 'lavender' },
-  { value: '21', label: 'clicks', detail: 'people who came from Google', color: 'butter' },
-  { value: '6.4%', label: 'CTR', detail: '1 in 16 who saw it clicked', color: 'mint' },
-  { value: '7.3', label: 'average position', detail: 'page one of Google', color: 'blush' },
-];
-
-const searchConsole: Shot = {
-  file: '02-zelka-search-console.webp', full: '02-zelka-search-console-full.webp', width: 1713, height: 956,
-  alt: 'Google Search Console performance report for ZELKA Labs, last 3 months: 21 total clicks, 328 total impressions, 6.4% average CTR, average position 7.3, with a daily chart from 23 Aug to 21 Nov 2026.',
-  caption: 'Google Search Console, last 3 months (23 Aug – 21 Nov 2026). The UI is in Indonesian: “Total klik” = total clicks, “Total tayangan” = impressions, “CTR rata-rata” = average CTR, “Posisi rata-rata” = average position, “3 bulan” = 3 months.',
-};
-
-const yvyloraShots: Shot[] = [
-  { file: '03-yvylora-hero.webp', full: '03-yvylora-hero-full.webp', width: 1600, height: 1049,
-    alt: 'YVYLORA hero: a large serif headline, “Best Protein Keratin Product.”, a short product description and the Protein Luxe Cream on a pedestal in a soft pink scene.',
-    caption: 'The hero: a large serif headline, a soft pink palette and the product on a pedestal.' },
-  { file: '04-yvylora-product.webp', full: '04-yvylora-product-full.webp', width: 1600, height: 1049,
-    alt: 'YVYLORA product section: “Satu cream, 3 fungsi” with four benefit icons, then the Protein Luxe Cream product card with a 5.0 rating and a promo price.',
-    caption: '“Satu cream, 3 fungsi” = one cream, 3 functions: the benefits, then the product card with its 5.0 rating and promo price.' },
-];
-
-const speed = [
-  { site: 'ZELKA Labs', logo: zelkaLogo, scores: [
-    { value: '98', label: 'performance', detail: 'out of 100', color: 'mint' },
-    { value: '0.9', label: 'seconds to load', detail: 'main content on screen', color: 'butter' },
-    { value: '100', label: 'SEO', detail: 'out of 100', color: 'lavender' },
-    { value: '100', label: 'best practices', detail: 'out of 100', color: 'blush' },
-  ] },
-  { site: 'YVYLORA', logo: yvyloraLogo, scores: [
-    { value: '98', label: 'performance', detail: 'out of 100', color: 'mint' },
-    { value: '0.8', label: 'seconds to load', detail: 'main content on screen', color: 'butter' },
-    { value: '92', label: 'SEO', detail: 'out of 100', color: 'lavender' },
-    { value: '96', label: 'best practices', detail: 'out of 100', color: 'blush' },
-  ] },
-];
-
-const speedShots: Shot[] = [
-  { file: '05-zelka-pagespeed.webp', full: '05-zelka-pagespeed.webp', width: 988, height: 965,
-    alt: 'Google PageSpeed Insights report for zelkalabs.id, desktop, 24 Nov 2026: Performance 98, Accessibility 93, Best Practices 100, SEO 100; First Contentful Paint 0.4 s, Largest Contentful Paint 0.9 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0.01.',
-    caption: 'zelkalabs.id, PageSpeed Insights (desktop): performance 98, accessibility 93, best practices 100, SEO 100.' },
-  { file: '06-yvylora-pagespeed.webp', full: '06-yvylora-pagespeed.webp', width: 906, height: 968,
-    alt: 'Google PageSpeed Insights report for yvylora.com, desktop, 24 Nov 2026: Performance 98, Accessibility 90, Best Practices 96, SEO 92; First Contentful Paint 0.8 s, Largest Contentful Paint 0.8 s, Total Blocking Time 100 ms, Cumulative Layout Shift 0, Speed Index 1.0 s.',
-    caption: 'yvylora.com, PageSpeed Insights (desktop): performance 98, accessibility 90, best practices 96, SEO 92.' },
-];
-
-const stack = ['SEO', 'Google Search Console', 'Structured data', 'Web performance', 'Landing-page design'];
+const speed = [['Performance', '98', '98'], ['Main content on screen', '0.9 s', '0.8 s'], ['SEO', '100', '92'], ['Best practices', '100', '96'], ['Accessibility', '93', '90']];
+const sites = [{ name: 'ZELKA Labs', colour: '#e8602f', at: 1 }, { name: 'YVYLORA', colour: '#f7c6d6', at: 2 }];
 ---
-<BaseLayout title={project.name} description={project.description} active="work" ogImage={{ src: 'images/og/landing-pages.jpg', width: 1200, height: 630, alt: 'The ZELKA Labs and YVYLORA landing pages side by side.' }}>
-  <article class="case-study landing-case section-pad">
-    <a class="ink-link back-link" href={`${base}/work/`}>← Back to selected work</a>
-    <header class="case-header enter">
-      <div>
-        <span class="mono case-client"><img class="client-mark" src={`${base}/${zelkaLogo.src}`} alt="" width={zelkaLogo.width} height={zelkaLogo.height} /><img class="client-mark" src={`${base}/${yvyloraLogo.src}`} alt="" width={yvyloraLogo.width} height={yvyloraLogo.height} />✦ File {project.number} / {project.category}</span>
-        <h1 class="hook-title case-hook"><span class="hook-line hook-problem"><span class="hook-label mono">Problem</span>{project.short!.problem}</span><span class="hook-line hook-solution"><span class="hook-label mono">Solution</span>{project.short!.line}</span></h1>
-        <p>{project.description}</p>
-        <div class="case-tags">{project.tags.map(tag => <span class="torn butter mono">{tag}</span>)}</div>
+<CaseStudy project={project} facts={facts}
+  state={['Two landing pages, two problems.', 'An indie game studio that couldn’t be found on Google, and a hair-care brand that looked like every marketplace shop.']}
+  ogAlt="Two landing pages: ZELKA Labs, built to be found, and YVYLORA, built to sell."
+  stack={['SEO', 'Google Search Console', 'Structured data', 'Web performance', 'Landing-page design']}
+  role="Client work for ZELKA Labs and YVYLORA. I designed and built both landing pages: page structure, design, SEO and performance.">
+
+  <div style="--tint:#e8602f;--tint-ink:#1c0600">
+    <section class="wrap ch">
+      <p class="label"><b>ZELKA Labs</b> The problem was Google</p>
+      <h2><span>Great games.</span> Invisible on Google.</h2>
+      <Shot dir={dir} tilt eager shot={{ file: '01-zelka-hero.webp', full: '01-zelka-hero-full.webp', width: 1600, height: 1036,
+        alt: 'ZELKA Labs home page: the Museum Aksara Jiwa hero, “Survive the night shift in a haunting Indonesian museum.”, above a strip reading “An independent game studio from Indonesia crafting playful mobile and PC games in Unity”.',
+        caption: 'The ZELKA Labs home page: the newest game first, then who makes it.' }} />
+      <div class="after"><p class="big">ZELKA Labs makes mobile and PC games in Unity. The games were on Google Play and itch.io, but search for the studio and you found nothing. Every visitor had to come from a social post.</p><p><a class="go" href={zelka.href} target="_blank" rel="noopener noreferrer">Visit {zelka.label}<span class="sr"> (opens in a new tab)</span></a></p></div>
+      <ul class="trio">
+        <li class="cell"><div class="split">
+          <div class="draw serp" aria-hidden="true"><div class="bit"><p><i></i>zelkalabs.id</p><b>ZELKA Labs</b><p>An indie mobile & PC game studio from Indonesia</p></div></div>
+          <div class="words"><h3>Say what it is.</h3><p>Every page tells Google what the studio is, in its title and its description, and names the games.</p></div>
+        </div></li>
+        <li class="cell"><div class="split">
+          <div class="draw list" aria-hidden="true"><div>{['Sitemap', 'robots.txt', 'Canonical URLs', 'Real headings', 'Alt text on all 11 images'].map(item => <p><Icon name="check" />{item}</p>)}</div></div>
+          <div class="words"><h3>Do the basics.</h3><p>The technical groundwork Google needs before it can rank a page: complete, and on every page.</p></div>
+        </div></li>
+        <li class="cell"><div class="split">
+          <div class="draw fresh" aria-hidden="true"><p class="bit"><Icon name="note" /><b>News</b></p><p class="bit"><Icon name="note" /><b>Devlog</b></p><p class="bit">Google Play</p><p class="bit">itch.io</p></div>
+          <div class="words"><h3>Stay fresh.</h3><p>A news and devlog section, so Google always has new pages to find, with links straight to Google Play and itch.io.</p></div>
+        </div></li>
+      </ul>
+    </section>
+
+    <section class="wrap ch">
+      <h2><span>From invisible</span> to page one in three months.</h2>
+      <ul class="bento">
+        <li class="w7 hot rank"><strong class="fig">7.3</strong><p><b>average position</b><span>page one of Google</span></p><ol aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <li class:list={{ us: i === 6 }}></li>)}</ol></li>
+        <li class="w5"><strong class="fig">328</strong><p><b>impressions</b><span>times ZELKA Labs showed up on Google</span></p></li>
+        <li class="w5"><strong class="fig">21</strong><p><b>clicks</b><span>people who came from Google</span></p></li>
+        <li class="w7"><strong class="fig">6.4%</strong><p><b>click rate</b><span>1 in 16 who saw it clicked</span></p></li>
+        <li class="w12"><Shot dir={dir} shot={{ file: '02-zelka-search-console.webp', full: '02-zelka-search-console-full.webp', width: 1710, height: 956,
+          alt: 'Google Search Console performance report for ZELKA Labs, last 3 months: 21 total clicks, 328 total impressions, 6.4% average CTR, average position 7.3, with a daily chart from 23 Aug to 21 Nov 2026.',
+          caption: 'Google Search Console, 23 Aug to 21 Nov 2026. “Total klik” = total clicks, “Total tayangan” = impressions, “CTR rata-rata” = average click rate, “Posisi rata-rata” = average position.' }} /></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="pink" data-ground="light">
+    <section class="wrap ch">
+      <p class="label"><b>YVYLORA</b> The problem was design</p>
+      <h2><span>A premium cream</span> in a marketplace crowd.</h2>
+      <div class="stagger">
+        <Shot dir={dir} tilt shot={{ file: '03-yvylora-hero.webp', full: '03-yvylora-hero-full.webp', width: 1600, height: 1049,
+          alt: 'YVYLORA hero: a large serif headline, “Best Protein Keratin Product.”, a short product description and the Protein Luxe Cream on a pedestal in a soft pink scene.',
+          caption: 'The hero: a large serif headline, a soft pink palette and the product on a pedestal.' }} />
+        <Shot dir={dir} tilt shot={{ file: '04-yvylora-product.webp', full: '04-yvylora-product-full.webp', width: 1600, height: 1049,
+          alt: 'YVYLORA product section: “Satu cream, 3 fungsi” with four benefit icons, then the Protein Luxe Cream product card with a 5.0 rating and a promo price.',
+          caption: '“Satu cream, 3 fungsi” = one cream, 3 functions: the benefits, then the product card with its 5.0 rating and promo price.' }} />
       </div>
-      <dl class="case-facts">
-        <div class="torn lavender"><dt>Type</dt><dd>Client work · 2 brands</dd></div>
-        <div class="torn butter"><dt>Sites</dt><dd><a class="case-fact-link" href="https://zelkalabs.id" target="_blank" rel="noopener noreferrer">zelkalabs.id ↗<span class="sr-only"> (opens in a new tab)</span></a> / <a class="case-fact-link" href="https://yvylora.com" target="_blank" rel="noopener noreferrer">yvylora.com ↗<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
-        <div class="torn mint"><dt>Focus</dt><dd>SEO · Design · Speed</dd></div>
-        <div class="torn blush"><dt>Role</dt><dd>Designed and built both</dd></div>
-      </dl>
-    </header>
+      <div class="after"><p class="big">YVYLORA sells a 3-in-1 protein hair cream on Shopee, Tokopedia and TikTok Shop. There every listing looks the same: no room to look premium, explain why one cream does three jobs, or show the certificates.</p><p><a class="go" href={yvylora.href} target="_blank" rel="noopener noreferrer">Visit {yvylora.label}<span class="sr"> (opens in a new tab)</span></a></p></div>
+    </section>
 
-    <figure class="case-hero sites-hero reveal">
-      <div class="site-pair">
-        <a href={img('01-zelka-hero-full.webp')} target="_blank" rel="noopener"><img src={img('01-zelka-hero.webp')} width="1600" height="1036" alt="ZELKA Labs home page: the Museum Aksara Jiwa hero, “Survive the night shift in a haunting Indonesian museum.”, above a strip reading “An independent game studio from Indonesia crafting playful mobile and PC games in Unity”." /><span class="sr-only"> (open full-size image)</span></a>
-        <a href={img('03-yvylora-hero-full.webp')} target="_blank" rel="noopener"><img src={img('03-yvylora-hero.webp')} width="1600" height="1049" alt="YVYLORA home page: “Best Protein Keratin Product.” in a large serif, with the Protein Luxe Cream on a pedestal in a soft pink scene." /><span class="sr-only"> (open full-size image)</span></a>
+    <section class="wrap ch">
+      <h2>A page that sells in order</h2>
+      <ol class="line seven">{order.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
+      <div class="duo">
+        <div class="cell"><div><div class="photo"><img src={`${images}/03-yvylora-headline.webp`} width="1100" height="733" alt="" loading="lazy" decoding="async" /></div><div class="words"><h3>A luxury look</h3><p>A big serif headline, a soft pink palette and the product on a pedestal, in a hero that moves gently.</p></div></div></div>
+        <div class="cell"><div><div class="draw data" aria-hidden="true"><div>{['Product', 'Price', 'Rating', 'FAQ', 'Share image', 'Sitemap'].map(item => <p><Icon name="check" />{item}</p>)}</div></div><div class="words"><h3>Built for search too</h3><p>Google gets the product, its price, its rating and the FAQ as structured data, plus a share image and a sitemap.</p></div></div></div>
       </div>
-      <figcaption>Two sites, two problems. Left: ZELKA Labs had to be found on Google. Right: YVYLORA had to look premium.</figcaption>
-    </figure>
+      <p class="state">One brand page that every listing and social post can point to, <span>one click from the official Shopee, Tokopedia and TikTok Shop stores.</span></p>
+    </section>
+  </div>
 
-    <div class="case-story landing-story">
-      <section class="site-section" aria-labelledby="zelka-title">
-        <div class="story-text reveal">
-          <div class="site-head"><img class="site-mark" src={`${base}/${zelkaLogo.src}`} alt="" width="40" height="40" /><span class="hand">site 1 · ZELKA Labs · the problem was Google SEO</span></div>
-          <h2 id="zelka-title">Great games.<br />Invisible on Google.</h2>
-          <p>ZELKA Labs makes mobile and PC games in Unity. The games were on Google Play and itch.io, but search for the studio and you found nothing. Every visitor had to come from a social post.</p>
-          <span class="hand role-note">what I did</span>
-          <ul class="source-list">{zelkaDid.map((item, i) => <li><span class:list={['torn', ['butter', 'mint', 'lavender'][i]]} aria-hidden="true">✦</span><p>{item}</p></li>)}</ul>
-          <a class="ink-link site-link" href="https://zelkalabs.id" target="_blank" rel="noopener noreferrer">Visit zelkalabs.id ↗<span class="sr-only"> (opens in a new tab)</span></a>
-        </div>
-
-        <div class="story-results reveal">
-          <span class="hand">the result</span>
-          <h3 class="sr-only">Google Search Console, last 3 months</h3>
-          <ul class="stat-grid gsc-stats">
-            {stats.map(stat => <li class:list={['stat-note', stat.color]}><span class="stat-value display">{stat.value}</span><span class="stat-label">{stat.label}</span><span class="stat-detail mono">{stat.detail}</span></li>)}
-          </ul>
-          <p class="results-note">From invisible to page one of Google in 3 months (Search Console, 23 Aug – 21 Nov 2026).</p>
-        </div>
-        <div class="shot-row">
-          <figure class="case-shot reveal">
-            <a href={img(searchConsole.full)} target="_blank" rel="noopener"><img src={img(searchConsole.file)} width={searchConsole.width} height={searchConsole.height} alt={searchConsole.alt} loading="lazy" /><span class="sr-only"> (open full-size image)</span></a>
-            <figcaption>{searchConsole.caption}</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="site-section" aria-labelledby="yvylora-title">
-        <div class="story-text reveal">
-          <div class="site-head"><img class="site-mark" src={`${base}/${yvyloraLogo.src}`} alt="" width="40" height="40" /><span class="hand">site 2 · YVYLORA · the problem was design</span></div>
-          <h2 id="yvylora-title">A premium cream<br />in a marketplace crowd.</h2>
-          <p>YVYLORA sells a 3-in-1 protein hair cream on Shopee, Tokopedia and TikTok Shop. On a marketplace every listing looks the same: no room to look premium, explain why one cream does three jobs, or show the BPOM, Halal and ISO certificates.</p>
-          <span class="hand role-note">what I did</span>
-          <ul class="source-list">{yvyloraDid.map((item, i) => <li><span class:list={['torn', ['blush', 'lavender', 'butter'][i]]} aria-hidden="true">✦</span><p>{item}</p></li>)}</ul>
-          <p><strong>The result:</strong> one brand page that every listing and social post can point to, one click from the official Shopee, Tokopedia and TikTok Shop stores.</p>
-          <a class="ink-link site-link" href="https://yvylora.com" target="_blank" rel="noopener noreferrer">Visit yvylora.com ↗<span class="sr-only"> (opens in a new tab)</span></a>
-        </div>
-        <div class="shot-row">
-          {yvyloraShots.map(shot => (
-            <figure class="case-shot reveal">
-              <a href={img(shot.full)} target="_blank" rel="noopener"><img src={img(shot.file)} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" /><span class="sr-only"> (open full-size image)</span></a>
-              <figcaption>{shot.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <section class="site-section" aria-labelledby="speed-title">
-        <div class="story-text reveal">
-          <span class="hand">both sites · the hidden problem was speed</span>
-          <h2 id="speed-title">Under a second<br />on both sites.</h2>
-          <p>A slow page loses the visitor before the first line shows, and Google ranks it lower. Both pages were built light: compressed images, almost no scripts, nothing that jumps while it loads. Tested on Google PageSpeed Insights (desktop, 24 Nov 2026).</p>
-        </div>
-        <div class="story-results reveal">
-          {speed.map(entry => (
-            <div class="speed-site">
-              <div class="site-head"><img class="site-mark" src={`${base}/${entry.logo.src}`} alt="" width="40" height="40" /><span class="hand">{entry.site}</span></div>
-              <ul class="stat-grid gsc-stats">
-                {entry.scores.map(stat => <li class:list={['stat-note', stat.color]}><span class="stat-value display">{stat.value}</span><span class="stat-label">{stat.label}</span><span class="stat-detail mono">{stat.detail}</span></li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div class="shot-row speed-shots">
-          {speedShots.map(shot => (
-            <figure class="case-shot reveal">
-              <a href={img(shot.full)} target="_blank" rel="noopener"><img src={img(shot.file)} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" /><span class="sr-only"> (open full-size image)</span></a>
-              <figcaption>{shot.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <section class="story-text reveal site-section">
-        <span class="hand">built with</span>
-        <div class="case-tags stack-tags">{stack.map((tool, i) => <span class:list={['torn', ['butter', 'mint', 'lavender', 'blush'][i % 4]]}>{tool}</span>)}</div>
-        <span class="hand role-note">my role</span>
-        <p>Client work for ZELKA Labs and YVYLORA. I designed and built both landing pages: page structure, design, SEO and performance.</p>
-      </section>
+  <section class="wrap ch">
+    <p class="label"><b>Both sites</b> The hidden problem was speed</p>
+    <div class="row2"><h2>Under a second, twice</h2><p class="text soft">A slow page loses the visitor before the first line shows, and Google ranks it lower. Both pages were built light: compressed images, almost no scripts, nothing that jumps while it loads.</p></div>
+    <div class="duo">{sites.map(site => <div class="cell"><div class="speed" style={`--c:${site.colour}`}><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" /><circle cx="60" cy="60" r="54" pathLength="100" stroke-dasharray={`${speed[0]![site.at]} 100`} /></svg><strong>{speed[0]![site.at]}</strong></div><div><h3>{site.name}</h3><p class="fig">{speed[1]![site.at]}</p><p class="soft">until the main content is on screen</p></div></div></div>)}</div>
+    <div class="made">
+      <table class="scores"><caption>Google PageSpeed Insights, desktop, tested on 24 Nov 2026</caption><thead><tr><td></td><th scope="col">ZELKA Labs</th><th scope="col">YVYLORA</th></tr></thead><tbody>{speed.map(([name, a, b]) => <tr><th scope="row">{name}</th><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+      <div class="duo">
+        <Shot dir={dir} shot={{ file: '05-zelka-pagespeed.webp', width: 988, height: 965,
+          alt: 'Google PageSpeed Insights report for zelkalabs.id, desktop, 24 Nov 2026: Performance 98, Accessibility 93, Best Practices 100, SEO 100; First Contentful Paint 0.4 s, Largest Contentful Paint 0.9 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0.01.',
+          caption: 'zelkalabs.id on PageSpeed Insights.' }} />
+        <Shot dir={dir} shot={{ file: '06-yvylora-pagespeed.webp', width: 906, height: 968,
+          alt: 'Google PageSpeed Insights report for yvylora.com, desktop, 24 Nov 2026: Performance 98, Accessibility 90, Best Practices 96, SEO 92; First Contentful Paint 0.8 s, Largest Contentful Paint 0.8 s, Total Blocking Time 100 ms, Cumulative Layout Shift 0, Speed Index 1.0 s.',
+          caption: 'yvylora.com on PageSpeed Insights.' }} />
+      </div>
     </div>
+  </section>
+</CaseStudy>
 
-    <a class="next-project" href={`${base}/work/${next.slug}/`}><span class="hand">next file →</span><span class="display">{next.name}</span><span aria-hidden="true">↗</span></a>
-  </article>
-</BaseLayout>
+<style>
+  .after { display: grid; grid-template-columns: 9fr 3fr; gap: 24px clamp(20px, 4vw, 80px); align-items: end; }
+  .pink { --soft: #6e2743; --line: rgb(74 15 38 / .24); --card: #fdebf2; --hair: rgb(74 15 38 / .1); --fg: #4a0f26; --ground: #f7c6d6; --tint: #c42a5c; --tint-ink: #fff; background: var(--ground); color: #4a0f26; margin-top: clamp(96px, 12vw, 220px); padding-bottom: clamp(80px, 10vw, 180px); border-radius: clamp(28px, 3vw, 48px); }
+  .serp .bit { left: 8%; right: 8%; top: 20%; padding: 1.2em 1.3em 1.4em; border-radius: 1em; } .serp p:first-child { display: flex; gap: .5em; align-items: center; color: #4d5156; font-size: .9em; } .serp i { width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--tint); } .serp b { display: block; font-size: 1.5em; font-weight: 600; color: #1a0dab; margin: .2em 0 .1em; } .serp p { color: #4d5156; }
+  :is(.list, .data) > div { left: 12%; right: 12%; top: 13%; bottom: 13%; display: grid; grid-auto-rows: 1fr; gap: .35em; } :is(.list, .data) p { display: flex; align-items: center; gap: .7em; padding: 0 1em; border-radius: .7em; background: #fff; color: #151214; font-weight: 600; box-shadow: 0 .4em 1.2em rgb(0 0 0 / .16); } :is(.list, .data) :global(.icon) { color: #b8380f; }
+  .data { aspect-ratio: 3 / 2; } .data > div { grid-template-columns: 1fr 1fr; gap: .8em; top: 20%; bottom: 20%; font-size: 3cqw; } .data :global(.icon) { color: #c42a5c; }
+  .fresh .bit { display: flex; gap: .6em; align-items: center; left: 9%; top: 16%; width: 9.4em; padding: 1.5em 1.1em; } .fresh .bit:nth-child(2) { top: 53%; } .fresh .bit:nth-child(n + 3) { left: auto; right: 9%; top: 22%; width: auto; padding: .6em 1.1em; border-radius: 99px; background: var(--tint); color: var(--tint-ink); font-weight: 700; } .fresh .bit:nth-child(4) { top: 59%; } .fresh :global(.icon) { color: #b8380f; }
+  .photo img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .rank { position: relative; } .rank ol { position: absolute; right: clamp(20px, 2.1vw, 38px); top: clamp(20px, 2.1vw, 38px); bottom: clamp(20px, 2.1vw, 38px); width: 38%; display: grid; grid-auto-rows: 1fr; gap: 6px; } .rank ol li { border-radius: 5px; background: rgb(28 6 0 / .2); } .rank ol .us { background: #1c0600; margin-left: -14%; }
+  .speed { flex-direction: row !important; align-items: center; gap: clamp(20px, 3vw, 56px); padding: clamp(22px, 2.6vw, 48px); } .ring { position: relative; flex: 0 0 42%; } .ring svg { display: block; width: 100%; rotate: -90deg; } .ring circle { fill: none; stroke: rgb(255 255 255 / .14); stroke-width: 9; } .ring circle + circle { stroke: var(--c); stroke-linecap: round; } .ring strong { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(44px, 6vw, 118px); letter-spacing: -.055em; } .speed .fig { font-size: clamp(38px, 4.6vw, 92px); margin: .16em 0 .12em; }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) { .after { grid-template-columns: 1fr; } .speed { gap: 28px; } .ring { flex: 0 0 190px; } }
+  @media (max-width: 560px) { .ring { flex-basis: 42%; } }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .ring circle + circle { animation: ring both linear; animation-timeline: view(); animation-range: entry 30% cover 45%; } @keyframes ring { from { stroke-dasharray: 0 100; } } } }
+</style>

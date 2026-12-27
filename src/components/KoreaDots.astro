@@ -1,0 +1,11 @@
+---
+// The places of the Korean Halal Map as dots. The data comes from scripts/halal-map.mjs.
+import data from '../content/halal-map.json';
+interface Props { part: 'korea' | 'seoul'; label?: string }
+const { part, label } = Astro.props, map = data[part], size = part === 'korea' ? 7 : 11;
+const alt = label ?? (part === 'korea' ? `Map of South Korea with a dot for each of ${data.total.toLocaleString('en-US')} places. Most of them are around Seoul, then in Busan and on Jeju.` : `Seoul, enlarged: ${data.city.Seoul} places, close together in the centre.`);
+---
+<svg viewBox={`0 0 1000 ${map.height}`} role="img" aria-label={alt} fill="none" stroke-width={size} stroke-linecap="round" style="display:block;width:100%;height:auto">
+  {part === 'korea' && <path class="land" d={data.korea.outline} style="fill:#141a17;stroke:#39453f;stroke-width:2;stroke-linejoin:round" />}
+  {(['restaurant', 'mosque', 'accommodation', 'grocery'] as const).map(kind => <path class={kind} d={map[kind]} />)}
+</svg>

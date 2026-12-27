@@ -1,0 +1,26 @@
+---
+import SmallStudy from '../../components/SmallStudy.astro';
+import Shot from '../../components/Shot.astro';
+import { small } from '../../content/projects';
+const project = small.find(item => item.slug === 'a-little-less-to-do')!, dir = project.slug;
+---
+<SmallStudy project={project} look="light" tint="#2563eb" ink="#ffffff" facts={[['Type', 'Personal project'], ['Focus', 'Interface, page rendering'], ['Data', 'Public sample tasks']]}
+  state={['The same task list, built in two ways.', 'It looks alike on screen. What differs is when the server draws the page.']}>
+  <Shot slot="top" dir={dir} tilt eager shot={{ file: '01-list.webp', full: '01-list-full.webp', width: 1600, height: 1000,
+    alt: 'The task list: a title with a checkbox icon, a blue New button and a table of tasks with a number, a title and a red cross or green check for done.',
+    caption: 'The list, filled with 200 public sample tasks, ten on a page.' }} />
+  <section class="wrap ch">
+    <h2><span>One list.</span> Two ways to draw it.</h2>
+    <div class="duo">
+      <div class="cell"><div><div class="draw when" aria-hidden="true">{[1, 2, 3, 4].map(n => <p class="bit">Page {n}</p>)}</div><div class="words"><h3>Drawn ahead of time</h3><p>Finished pages wait on the server and are refreshed in the background, at most every 6 seconds. Nobody waits for the drawing.</p><p>Next.js calls this incremental static regeneration (ISR).</p></div></div></div>
+      <div class="cell"><div><div class="draw when ask" aria-hidden="true"><p class="bit">Page 3, please</p><p class="bit">Page 3, just drawn</p></div><div class="words"><h3>Drawn on request</h3><p>The server reads the tasks and draws the page each time somebody opens it. Always up to date, at the price of a short wait.</p><p>Next.js calls this server-side rendering (SSR).</p></div></div></div>
+    </div>
+    <div class="panel split-panel"><div><h3>Small things, done properly</h3><p style="margin-top:.7em;max-width:22em">A new task opens in a drawer beside the list, and a short notice says when it is saved. The page you are on stays in the address, so a link brings you back to it.</p></div>
+      <Shot dir={dir} tilt shot={{ file: '02-new-task.webp', full: '02-new-task-full.webp', width: 1600, height: 1000, alt: 'The same list, dimmed, with a white drawer on the right: “Create Task”, a field for the title, a choice for completed, and the buttons Cancel and Submit.', caption: 'A new task, without leaving the list.' }} /></div>
+  </section>
+</SmallStudy>
+
+<style>
+  .when { aspect-ratio: 16 / 8; } .when > * { font-size: 3.4cqw; font-weight: 650; } .when .bit { left: 9%; top: 12%; width: 10em; padding: .7em 1em 3.6em; } .when .bit:nth-child(2) { left: 22%; top: 24%; } .when .bit:nth-child(3) { left: 35%; top: 36%; } .when .bit:nth-child(4) { left: 48%; top: 48%; }
+  .ask .bit { width: auto; border-radius: 1.3em 1.3em .3em 1.3em; padding: .8em 1.2em; left: auto; right: 10%; top: 22%; background: #2563eb; color: #fff; } .ask .bit:nth-child(2) { left: 10%; right: auto; top: 54%; border-radius: 1.3em 1.3em 1.3em .3em; background: #fff; color: #151214; }
+</style>

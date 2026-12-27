@@ -1,0 +1,25 @@
+---
+// The frame of the three personal projects: shorter than a case study, no 3D, but the same way of telling.
+import '../styles/case.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Closing from './Closing.astro';
+import Footer from './Footer.astro';
+import { small, next as after, type Project } from '../content/projects';
+interface Props { project: Project; look: 'dark' | 'light'; tint: string; ink: string; state: [string, string]; facts: [string, string][] }
+const { project, look, tint, ink, state, facts } = Astro.props, next = after(small, project.slug);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<BaseLayout title={project.name} description={`${project.description} A personal project by Muhammad Rayandika.`} active="work" ground={look}>
+  <article class:list={['sheet case', look]} data-ground={look} style={`--tint:${tint};--tint-ink:${ink}`}>
+    <header class="wrap" style="padding-top:clamp(120px,19svh,220px)">
+      <p class="label"><a href={`${base}/work/`}>All work</a></p>
+      <h1 class="title" style="margin:.24em 0 .5em;max-width:9em">{project.name}</h1>
+      <slot name="top" />
+    </header>
+    <div class="wrap intro"><p class="state">{state[0]} <span>{state[1]}</span></p><dl class="facts">{facts.map(([term, text]) => <div><dt>{term}</dt><dd>{text}</dd></div>)}<div><dt>Source</dt><dd><a href={project.url} target="_blank" rel="noopener noreferrer">GitHub<span class="sr"> (opens in a new tab)</span></a></dd></div></dl></div>
+    <slot />
+    <section class="wrap ch made"><h2>Built with</h2><ul class="chips">{project.tags.map(item => <li>{item}</li>)}</ul></section>
+    <p class="wrap ch state"><span>Next:</span> <a href={`${base}/work/${next.slug}/`}>{next.name}</a></p>
+  </article>
+  <Closing><Footer /></Closing>
+</BaseLayout>

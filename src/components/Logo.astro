@@ -1,0 +1,16 @@
+---
+// A company's mark on its own tile, from the outlines in src/content/logos.js.
+import { logos } from '../content/logos.js';
+interface Area { fill: string | (string | number)[]; d: string }
+interface Mark extends Area { faces?: Area[] }
+interface Props { of: keyof typeof logos }
+const { of: key } = Astro.props, { size, tile, faces = [], marks } = logos[key] as { size: number; tile: Area['fill']; faces?: Area[]; marks: Mark[] };
+const parts: Area[] = [{ fill: tile, d: `M0 0H${size}V${size}H0Z` }, ...faces, ...marks.flatMap(mark => [mark, ...(mark.faces ?? [])])];
+---
+<svg class="logo" viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+  {parts.map(({ fill, d }, i) => {
+    if (typeof fill === 'string') return <path d={d} fill={fill} fill-rule="evenodd" />;
+    const [x1, y1, x2, y2] = fill.slice(-4), colors = fill.slice(0, -4) as string[];
+    return <><linearGradient id={`${key}-${i}`} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>{colors.map((color, n) => <stop offset={n / (colors.length - 1)} stop-color={color} />)}</linearGradient><path d={d} fill={`url(#${key}-${i})`} fill-rule="evenodd" /></>;
+  })}
+</svg>
