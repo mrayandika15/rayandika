@@ -4,9 +4,9 @@ All runtime assets are local. Nothing is loaded from another website.
 
 ## The portrait
 
-`src/3d/assets/face.bin` is a 3D model of the owner, made for this site from the owner's own photos and, since December 27, 2026, from the recording of the owner's intro film, and meant to look true to life. The photos and the recording are not in this repository and are not part of the model: skin, hair and glasses are drawn by code (`src/3d/face.js`).
+`src/3d/assets/face.bin` is a 3D model of the owner, made for this site from the owner's own photos and meant to look true to life. The photos themselves are not in this repository and are not part of the model: skin, hair and glasses are drawn by code (`src/3d/face.js`).
 
-The starting shape was the canonical face mesh of [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Copyright The MediaPipe Authors, Apache License 2.0), reshaped to the owner's photos and to the film, and refined from there. No MediaPipe code runs on the site.
+The starting shape was the canonical face mesh of [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Copyright The MediaPipe Authors, Apache License 2.0), reshaped to the owner's photos and refined from there. No MediaPipe code runs on the site.
 
 ## The project objects
 

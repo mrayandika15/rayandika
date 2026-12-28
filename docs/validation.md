@@ -124,6 +124,8 @@ Later on December 27 it was rebuilt once more, this time from the recording of t
 
 Found on the way and repaired: on an ordinary screen the brows and the moustache looked heavier in the live 3D than in the still picture.
 
+On December 28 the owner chose the portrait from the six photos again, so the site carries that one: the same files as before the rebuild from the film, byte for byte. What is said above about the rebuild from the film does not apply to it.
+
 Earlier tests ran at normal screen density and missed the stutter on Retina. Always test with a device pixel ratio of 2 as well.
 
 A visitor who skips the loading screen on the very first visit and keeps scrolling still meets two or three short hitches of less than 0.1 seconds.
